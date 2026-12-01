@@ -2,92 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===========================
-   Theme
-=========================== */
-
 :root {
-  --primary: #2563eb;
-  --primary-dark: #1d4ed8;
-  --success: #16a34a;
-  --danger: #dc2626;
-
-  --bg: #f8fafc;
-  --card: #ffffff;
-
-  --border: #e2e8f0;
-
-  --text: #0f172a;
-  --muted: #64748b;
+  color-scheme: light;
+  --ink: #101828;
+  --muted: #667085;
+  --line: #e8edf4;
+  --canvas: #f5f7fb;
+  --navy: #101b33;
+  --blue: #356df3;
 }
 
-/* ===========================
-   Base
-=========================== */
-
-html {
-  scroll-behavior: smooth;
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body {
-  background: var(--bg);
-  color: var(--text);
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--ink);
   font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
-
-/* ===========================
-   Scrollbar
-=========================== */
-
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button { transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
+::selection { background: #dbe7ff; color: #10234c; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+::-webkit-scrollbar-track { background: transparent; }
+input, select, textarea {
+  @apply w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all;
+  border-color: #dfe5ee;
+  background: #fff;
+  color: #172033;
 }
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
+input::placeholder, textarea::placeholder { color: #98a2b3; }
+input:focus, select:focus, textarea:focus {
+  border-color: #6b91fa;
+  box-shadow: 0 0 0 4px rgba(53,109,243,.11);
 }
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-/* ===========================
-   Form
-=========================== */
-
-input,
-select,
-textarea {
-  @apply w-full rounded-xl border px-4 py-3 outline-none transition-all;
-  border-color: var(--border);
-  background: white;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-}
-
-/* ===========================
-   Button
-=========================== */
-
-button {
-  transition: all 0.2s ease;
-}
-
-/* ===========================
-   Utility
-=========================== */
-
-.card {
-  @apply rounded-2xl border bg-white shadow-sm;
-}
-
-.container-page {
-  @apply mx-auto max-w-7xl px-4 md:px-6 lg:px-8;
-}
+.card { @apply rounded-2xl border bg-white; border-color: var(--line); box-shadow: 0 8px 30px rgba(16,24,40,.035); }
+.container-page { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8; }

@@ -1,46 +1,27 @@
 "use client";
 
-import { Menu, Calendar } from "lucide-react";
+import { Menu, CalendarDays, ChevronDown } from "lucide-react";
 
-interface Props {
-  onMenuClick?: () => void;
-}
+interface Props { onMenuClick?: () => void; }
 
 export default function Navbar({ onMenuClick }: Props) {
   return (
-    <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-gray-200/60 shadow-sm h-16 flex items-center justify-between px-4 md:px-6 transition-all duration-200">
-
-      <div className="flex items-center gap-3">
-        <button
-          className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-gray-100 transition-colors"
-          onClick={onMenuClick}
-          aria-label="Toggle sidebar"
-        >
-          <Menu size={22} className="text-gray-700" />
+    <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
+        <button onClick={onMenuClick} aria-label="Buka navigasi" className="-ml-2 rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden">
+          <Menu size={21} />
         </button>
-
-        <div className="flex items-center gap-3">
-          <div className="hidden sm:flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white font-bold text-xs shadow-md">
-            SP
-          </div>
-          <div>
-            <h1 className="font-semibold text-gray-800 text-base tracking-tight leading-tight">
-              Sistem Peminjaman Sarpras
-            </h1>
-            <p className="text-[11px] font-medium text-gray-500 tracking-wide">
-              SMAN 1 Jember
-            </p>
-          </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-bold tracking-tight text-[#14213d] sm:text-[15px]">Sistem Peminjaman Sarpras</p>
+          <p className="mt-0.5 truncate text-[11px] font-medium tracking-wide text-slate-400">SMA NEGERI 1 JEMBER</p>
         </div>
       </div>
-
-      <div className="flex items-center gap-3">
-        <div className="hidden sm:flex items-center gap-2 text-sm text-gray-500 bg-gray-50/80 px-3 py-1.5 rounded-full border border-gray-200/60">
-          <Calendar size={14} className="text-gray-400" />
-          <span className="font-medium">2026/2027</span>
-        </div>
+      <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 sm:gap-2.5">
+        <CalendarDays size={15} className="text-blue-600" />
+        <span className="hidden sm:inline">Tahun Pelajaran</span>
+        <span className="text-slate-900">2026/2027</span>
+        <ChevronDown size={13} className="text-slate-400" />
       </div>
-
     </header>
   );
 }

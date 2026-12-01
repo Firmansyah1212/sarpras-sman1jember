@@ -2,127 +2,59 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  LayoutDashboard,
-  Calendar,
-  FileText,
-  Shield,
-  X,
-} from "lucide-react";
+import { LayoutDashboard, CalendarDays, FilePlus2, ShieldCheck, X, ArrowUpRight } from "lucide-react";
 
 const menus = [
-  {
-    title: "Dashboard",
-    href: "/",
-    icon: LayoutDashboard,
-  },
-  {
-    title: "Peminjaman",
-    href: "/pinjam",
-    icon: FileText,
-  },
-  {
-    title: "Daftar",
-    href: "/daftar",
-    icon: Calendar,
-  },
-  {
-    title: "Admin",
-    href: "/admin",
-    icon: Shield,
-  },
+  { title: "Dashboard", href: "/", icon: LayoutDashboard },
+  { title: "Ajukan Peminjaman", href: "/pinjam", icon: FilePlus2 },
+  { title: "Daftar Peminjaman", href: "/daftar", icon: CalendarDays },
+  { title: "Panel Admin", href: "/admin", icon: ShieldCheck },
 ];
 
-interface SidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-}
+interface SidebarProps { isOpen: boolean; onClose: () => void; }
 
 export default function Sidebar({ isOpen, onClose }: SidebarProps) {
   const pathname = usePathname();
-
   return (
     <>
-      {/* Overlay untuk mobile */}
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
-          onClick={onClose}
-        />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={`
-          fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-gray-200 flex flex-col
-          transition-transform duration-300 ease-in-out
-          lg:relative lg:translate-x-0
-          ${isOpen ? "translate-x-0" : "-translate-x-full"}
-        `}
-      >
-        {/* Header mobile */}
-        <div className="flex items-center justify-between p-5 border-b border-gray-100 lg:hidden">
-          <div>
-            <h2 className="font-bold text-xl text-gray-800">SMAN 1 Jember</h2>
-            <p className="text-xs text-gray-500">Sistem Peminjaman Sarpras</p>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 -mr-2 rounded-lg hover:bg-gray-100 transition-colors"
-            aria-label="Tutup sidebar"
-          >
-            <X size={22} className="text-gray-600" />
-          </button>
-        </div>
-
-        {/* Header desktop */}
-        <div className="hidden lg:block p-6 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-              SP
-            </div>
+      {isOpen && <button aria-label="Tutup navigasi" onClick={onClose} className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-sm lg:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-50 flex w-[278px] flex-col bg-[#111d35] text-white shadow-2xl shadow-slate-950/10 transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 lg:shadow-none ${isOpen ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex h-[92px] items-center justify-between border-b border-white/10 px-6">
+          <Link href="/" onClick={onClose} className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-500 text-sm font-black tracking-tight shadow-lg shadow-blue-950/30">SP</div>
             <div>
-              <h2 className="font-bold text-lg text-gray-800">SMAN 1 Jember</h2>
-              <p className="text-xs text-gray-500">Sistem Peminjaman Sarpras</p>
+              <p className="text-[15px] font-bold tracking-tight">SI-SARPRAS</p>
+              <p className="mt-1 text-[10px] font-semibold tracking-[.16em] text-slate-400">SMASA · JEMBER</p>
             </div>
-          </div>
+          </Link>
+          <button onClick={onClose} aria-label="Tutup sidebar" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 lg:hidden"><X size={19} /></button>
         </div>
 
-        {/* Navigasi */}
-        <nav className="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto">
-          {menus.map((menu) => {
-            const Icon = menu.icon;
-            const isActive = pathname === menu.href;
+        <div className="px-5 pt-8">
+          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[.2em] text-slate-500">Menu utama</p>
+          <nav className="space-y-1.5">
+            {menus.map((menu) => {
+              const Icon = menu.icon;
+              const active = menu.href === "/" ? pathname === "/" : pathname === menu.href || pathname.startsWith(menu.href + "/");
+              return (
+                <Link key={menu.href} href={menu.href} onClick={onClose} className={`group flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold transition-all ${active ? "bg-blue-500 text-white shadow-lg shadow-blue-950/30" : "text-slate-400 hover:bg-white/[.06] hover:text-white"}`}>
+                  <Icon size={18} className={active ? "text-white" : "text-slate-500 group-hover:text-blue-300"} />
+                  <span>{menu.title}</span>
+                  {active && <span className="ml-auto h-1.5 w-1.5 rounded-full bg-white" />}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-            return (
-              <Link
-                key={menu.title}
-                href={menu.href}
-                onClick={onClose}
-                className={`
-                  flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium
-                  transition-all duration-200
-                  ${
-                    isActive
-                      ? "bg-blue-50 text-blue-700 shadow-sm ring-1 ring-blue-100"
-                      : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                  }
-                `}
-              >
-                <Icon size={20} className={isActive ? "text-blue-600" : "text-gray-400"} />
-                {menu.title}
-                {isActive && (
-                  <span className="ml-auto h-1.5 w-1.5 rounded-full bg-blue-600" />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="border-t border-gray-100 p-4">
-          <p className="text-[11px] text-gray-400 text-center">
-            © {new Date().getFullYear()} SMAN 1 Jember
-          </p>
+        <div className="mt-auto p-5">
+          <div className="rounded-2xl border border-white/10 bg-white/[.05] p-4">
+            <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-xl bg-blue-500/15 text-blue-300"><ShieldCheck size={16} /></div>
+            <p className="text-xs font-bold text-white">Layanan Sarana Sekolah</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">Kelola pengajuan dan jadwal peminjaman dalam satu sistem.</p>
+            <Link href="/daftar" onClick={onClose} className="mt-3 inline-flex items-center gap-1 text-[11px] font-bold text-blue-300 hover:text-blue-200">Lihat jadwal <ArrowUpRight size={13} /></Link>
+          </div>
+          <p className="mt-5 text-center text-[10px] font-medium tracking-wide text-slate-600">© {new Date().getFullYear()} SMA NEGERI 1 JEMBER</p>
         </div>
       </aside>
     </>
