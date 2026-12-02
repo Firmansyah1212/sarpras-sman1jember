@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { Download } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 
 import { getSemuaPeminjaman } from "@/lib/actions";
@@ -20,18 +21,17 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-6">
-      {/* Tombol */}
-      <div className="flex justify-end">
-        <div className="flex items-center gap-3">
-          <a
-            href="/api/download-proposal"
-            className="rounded-lg bg-green-600 px-4 py-2 text-white transitiFon hover:bg-green-700"
-          >
-            📥 Download Semua Proposal
-          </a>
+      {/* Tombol aksi */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+        <a
+          href="/api/download-proposal"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-900/10 transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/25 sm:w-auto"
+        >
+          <Download size={16} />
+          Download Semua Proposal
+        </a>
 
-          <LogoutButton />
-        </div>
+        <LogoutButton />
       </div>
 
       {/* Tabel */}

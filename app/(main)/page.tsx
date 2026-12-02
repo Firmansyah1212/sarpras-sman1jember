@@ -1,9 +1,11 @@
 import { ClipboardList, Clock3, CheckCircle2, XCircle, CalendarDays, DoorOpen, Activity } from "lucide-react";
 import StatsCard from "@/components/StatsCard";
 import QuickAction from "@/components/QuickAction";
+import { getPengaturan } from "@/lib/pengaturan";
 import { getSemuaPeminjaman, getPeminjamanHariIni, getJadwalAktif, getRuanganDigunakan } from "@/lib/actions";
 
 export default async function HomePage() {
+  const pengaturan = await getPengaturan();
   const data = await getSemuaPeminjaman();
   const total = data.length;
   const menunggu = data.filter((item: any) => item.status === "menunggu").length;
@@ -21,11 +23,11 @@ export default async function HomePage() {
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-blue-200"><Activity size={12} /> Sistem informasi sarana sekolah</div>
           <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-[40px]">Selamat datang di <span className="text-blue-300">Si-Sarpras.</span></h1>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">Kelola pengajuan dan pantau penggunaan sarana prasarana SMA Negeri 1 Jember dengan lebih mudah, tertata, dan transparan.</p>
+          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">Kelola pengajuan dan pantau penggunaan sarana prasarana {pengaturan.nama_sekolah} dengan lebih mudah, tertata, dan transparan.</p>
         </div>
         <div className="mt-7 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-300">
-          <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2">TAHUN PELAJARAN 2026/2027</span>
-          <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2">SMA NEGERI 1 JEMBER</span>
+          <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2">TAHUN PELAJARAN {pengaturan.tahun_pelajaran}</span>
+          <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2 uppercase">{pengaturan.nama_sekolah}</span>
         </div>
       </section>
 
