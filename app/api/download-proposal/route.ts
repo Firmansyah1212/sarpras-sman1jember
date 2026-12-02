@@ -1,85 +1,65 @@
-
 import { NextResponse } from "next/server";
-import JSZip from "jszip";
+import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-// Jangan jalankan endpoint ini saat proses build
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
+// Endpoint ini hanya mengirim DAFTAR file proposal (ringan dan cepat).
+// Pengunduhan PDF dan pembuatan ZIP dilakukan di browser admin
+// (lihat components/DownloadProposalButton.tsx), supaya tidak terkena
+// batas waktu dan batas ukuran respons di Vercel.
 export async function GET() {
   try {
+    // Khusus admin
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Tidak diizinkan." }, { status: 401 });
+    }
+
     const { data, error } = await supabaseAdmin
       .from("peminjaman")
       .select("nama, kelas, ruangan, tanggal, file_url")
-      .not("file_url", "is", null);
+      .not("file_url", "is", null)
+      .order("tanggal", { ascending: true });
 
     if (error) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    const zip = new JSZip();
+    const safe = (text: string | null) =>
+      (text ?? "").replace(/[\\/:*?"<>|]/g, "_").trim();
 
-    const safe = (text: string) =>
-      text.replace(/[\\/:*?"<>|]/g, "_");
+    // Nama file harus unik, kalau tidak file dengan nama sama saling menimpa di dalam ZIP
+    const used = new Set<string>();
 
-    for (const item of data ?? []) {
-      if (!item.file_url) continue;
-
-      try {
-        const res = await fetch(item.file_url, {
-          cache: "no-store",
-        });
-
-        if (!res.ok) {
-          console.log("File tidak ditemukan:", item.file_url);
-          continue;
+    const items = (data ?? [])
+      .filter((item) => item.file_url)
+      .map((item) => {
+        const base = `${item.tanggal}_${safe(item.nama)}_${safe(item.kelas)}_${safe(item.ruangan)}`;
+        let filename = `${base}.pdf`;
+        let n = 2;
+        while (used.has(filename)) {
+          filename = `${base}_${n}.pdf`;
+          n++;
         }
-
-        const arrayBuffer = await res.arrayBuffer();
-
-        const filename =
-          `${item.tanggal}_${safe(item.nama)}_${safe(item.kelas)}_${safe(item.ruangan)}.pdf`;
-
-        zip.file(filename, arrayBuffer);
-      } catch (err) {
-        console.log("Gagal download:", item.file_url, err);
-      }
-    }
-
-    
-const uint8 = await zip.generateAsync({
-  type: "uint8array",
-});
-
-// Konversi Uint8Array menjadi ArrayBuffer
-const buffer = new ArrayBuffer(uint8.byteLength);
-new Uint8Array(buffer).set(uint8);
-
-return new Response(buffer, {
-  status: 200,
-  headers: {
-    "Content-Type": "application/zip",
-    "Content-Disposition":
-      'attachment; filename="Proposal_Peminjaman.zip"',
-    "Cache-Control": "no-store",
-  },
-});
-
-
-  } catch (err: any) {
-    console.error(err);
+        used.add(filename);
+        return { url: item.file_url as string, filename };
+      });
 
     return NextResponse.json(
-      {
-        error: err.message ?? "Terjadi kesalahan.",
-      },
-      {
-        status: 500,
-      }
+      { items },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch (err: any) {
+    console.error(err);
+    return NextResponse.json(
+      { error: err.message ?? "Terjadi kesalahan." },
+      { status: 500 }
     );
   }
 }
