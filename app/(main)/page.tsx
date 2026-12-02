@@ -1,6 +1,8 @@
 import { ClipboardList, Clock3, CheckCircle2, XCircle, CalendarDays, DoorOpen, Activity } from "lucide-react";
 import StatsCard from "@/components/StatsCard";
 import QuickAction from "@/components/QuickAction";
+import InfoCard from "@/components/InfoCard";
+import { cardThemes } from "@/components/cardThemes";
 import { getPengaturan } from "@/lib/pengaturan";
 import { getSemuaPeminjaman, getPeminjamanHariIni, getJadwalAktif, getRuanganDigunakan } from "@/lib/actions";
 
@@ -25,19 +27,15 @@ export default async function HomePage() {
           <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-[40px]">Selamat datang di <span className="text-blue-300">Si-Sarpras.</span></h1>
           <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">Kelola pengajuan dan pantau penggunaan sarana prasarana {pengaturan.nama_sekolah} dengan lebih mudah, tertata, dan transparan.</p>
         </div>
-        <div className="mt-7 flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-300">
-          <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2">TAHUN PELAJARAN {pengaturan.tahun_pelajaran}</span>
-          <span className="rounded-lg border border-white/10 bg-white/[.06] px-3 py-2 uppercase">{pengaturan.nama_sekolah}</span>
-        </div>
       </section>
 
       <section>
         <div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Ringkasan</p><h2 className="mt-1 text-lg font-bold tracking-tight text-[#14213d]">Statistik peminjaman</h2></div><span className="text-[11px] font-medium text-slate-400">Seluruh pengajuan</span></div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatsCard title="Total Pengajuan" value={total} icon={<ClipboardList size={20} />} color="bg-blue-50 text-blue-600" />
-          <StatsCard title="Menunggu Persetujuan" value={menunggu} icon={<Clock3 size={20} />} color="bg-amber-50 text-amber-600" />
-          <StatsCard title="Telah Disetujui" value={disetujui} icon={<CheckCircle2 size={20} />} color="bg-emerald-50 text-emerald-600" />
-          <StatsCard title="Ditolak" value={ditolak} icon={<XCircle size={20} />} color="bg-rose-50 text-rose-600" />
+          <StatsCard title="Total Pengajuan" value={total} icon={<ClipboardList size={20} />} theme="blue" />
+          <StatsCard title="Menunggu Persetujuan" value={menunggu} icon={<Clock3 size={20} />} theme="amber" />
+          <StatsCard title="Telah Disetujui" value={disetujui} icon={<CheckCircle2 size={20} />} theme="emerald" />
+          <StatsCard title="Ditolak" value={ditolak} icon={<XCircle size={20} />} theme="rose" />
         </div>
       </section>
 
@@ -46,11 +44,27 @@ export default async function HomePage() {
       <section>
         <div className="mb-4"><p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Aktivitas</p><h2 className="mt-1 text-lg font-bold tracking-tight text-[#14213d]">Kondisi peminjaman</h2></div>
         <div className="grid gap-4 lg:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-slate-500">Pengajuan Hari Ini</p><span className="rounded-xl bg-blue-50 p-2.5 text-blue-600"><CalendarDays size={18} /></span></div><p className="mt-4 text-4xl font-bold tracking-tight text-[#14213d]">{hariIni}</p><p className="mt-1 text-[11px] text-slate-400">Permohonan tercatat hari ini</p></div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-slate-500">Jadwal Aktif</p><span className="rounded-xl bg-emerald-50 p-2.5 text-emerald-600"><Activity size={18} /></span></div><p className="mt-4 text-4xl font-bold tracking-tight text-[#14213d]">{jadwalAktif}</p><p className="mt-1 text-[11px] text-slate-400">Peminjaman yang telah disetujui</p></div>
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-slate-500">Ruangan Digunakan</p><span className="rounded-xl bg-violet-50 p-2.5 text-violet-600"><DoorOpen size={18} /></span></div>
-            {ruanganDigunakan.length === 0 ? <p className="mt-4 text-sm text-slate-400">Belum ada ruangan digunakan.</p> : <ul className="mt-4 flex flex-wrap gap-2">{ruanganDigunakan.map((ruangan: string) => <li key={ruangan} className="rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">{ruangan}</li>)}</ul>}
-          </div>
+          <InfoCard theme="indigo" title="Pengajuan Hari Ini" icon={<CalendarDays size={18} />}>
+            <p className="mt-4 text-4xl font-bold tracking-tight text-indigo-950">{hariIni}</p>
+            <p className="mt-1 text-[11px] text-slate-400">Permohonan tercatat hari ini</p>
+          </InfoCard>
+
+          <InfoCard theme="cyan" title="Jadwal Aktif" icon={<Activity size={18} />}>
+            <p className="mt-4 text-4xl font-bold tracking-tight text-cyan-950">{jadwalAktif}</p>
+            <p className="mt-1 text-[11px] text-slate-400">Peminjaman yang telah disetujui</p>
+          </InfoCard>
+
+          <InfoCard theme="violet" title="Ruangan Digunakan" icon={<DoorOpen size={18} />}>
+            {ruanganDigunakan.length === 0 ? (
+              <p className="mt-4 text-sm text-slate-400">Belum ada ruangan digunakan.</p>
+            ) : (
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {ruanganDigunakan.map((ruangan: string) => (
+                  <li key={ruangan} className={`rounded-lg border px-3 py-2 text-xs font-semibold ${cardThemes.violet.chip}`}>{ruangan}</li>
+                ))}
+              </ul>
+            )}
+          </InfoCard>
         </div>
       </section>
     </div>
