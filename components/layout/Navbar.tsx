@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
@@ -10,6 +10,7 @@ import {
   FilePlus2,
   ShieldCheck,
   Settings,
+  ChevronDown,
   Menu,
   X,
 } from "lucide-react";
@@ -27,8 +28,10 @@ const adminMenus = [
   { title: "Pengaturan Sekolah", href: "/admin/pengaturan", icon: Settings },
 ];
 
-// Gerakan pegas untuk pil menu yang meluncur
+// Gerakan pegas untuk pil abu-abu yang mengikuti kursor
 const spring = { type: "spring", stiffness: 520, damping: 38, mass: 0.8 } as const;
+// Kurva halus untuk panel yang turun/naik
+const smooth = [0.22, 1, 0.36, 1] as const;
 
 function initials(nama: string) {
   return (
@@ -49,14 +52,15 @@ interface Props {
 
 export default function Navbar({ pengaturan, isAdmin }: Props) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState<string | null>(null);
-  const allMenus = isAdmin ? [...menus, ...adminMenus] : menus;
+  const headerRef = useRef<HTMLElement>(null);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Tutup menu mobile saat pindah halaman
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  const [hover, setHover] = useState(false); // mouse sedang di atas header
+  const [pinned, setPinned] = useState(false); // dibuka lewat klik/ketuk
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+
+  const show = hover || pinned;
+  const allMenus = isAdmin ? [...menus, ...adminMenus] : menus;
 
   const isActive = (href: string) => {
     // "/" dan "/admin" hanya aktif jika persis sama
@@ -64,190 +68,211 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
     return pathname === href || pathname.startsWith(href + "/");
   };
 
-  // Menu desktop: pil biru meluncur ke menu aktif, pil abu mengikuti kursor
-  const desktopLinks = (prefix: string) =>
-    allMenus.map((menu, i) => {
-      const Icon = menu.icon;
-      const active = isActive(menu.href);
-      const showHover = hovered === menu.href && !active;
+  // Tutup menu setelah pindah halaman
+  useEffect(() => {
+    setHover(false);
+    setPinned(false);
+    setHoveredItem(null);
+  }, [pathname]);
 
-      return (
-        <motion.div
-          key={menu.href}
-          initial={{ opacity: 0, y: -6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.05, duration: 0.3, ease: "easeOut" }}
-          whileTap={{ scale: 0.96 }}
-          className="shrink-0"
-        >
-          <Link
-            href={menu.href}
-            aria-current={active ? "page" : undefined}
-            onMouseEnter={() => setHovered(menu.href)}
-            onFocus={() => setHovered(menu.href)}
-            onBlur={() => setHovered(null)}
-            className={`group relative inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/40 ${
-              active ? "text-white" : hovered === menu.href ? "text-slate-900" : "text-slate-500"
-            }`}
-          >
-            <AnimatePresence>
-              {showHover && (
-                <motion.span
-                  layoutId={`${prefix}-hover`}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ ...spring, opacity: { duration: 0.15 } }}
-                  className="absolute inset-0 rounded-xl bg-slate-100"
-                />
-              )}
-            </AnimatePresence>
+  // Tutup saat menekan Escape atau mengetuk di luar header
+  useEffect(() => {
+    if (!show) return;
 
-            {active && (
-              <motion.span
-                layoutId={`${prefix}-active`}
-                transition={spring}
-                className="absolute inset-0 rounded-xl bg-blue-600 shadow-md shadow-blue-600/25"
-              />
-            )}
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setHover(false);
+        setPinned(false);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setHover(false);
+        setPinned(false);
+      }
+    };
 
-            <Icon
-              size={17}
-              className={`relative z-10 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 ${
-                active ? "text-white" : "text-slate-400 group-hover:text-blue-600"
-              }`}
-            />
-            <span className="relative z-10">{menu.title}</span>
-          </Link>
-        </motion.div>
-      );
-    });
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [show]);
 
-  // Menu mobile: muncul bergantian satu per satu
-  const mobileLinks = () =>
-    allMenus.map((menu) => {
-      const Icon = menu.icon;
-      const active = isActive(menu.href);
-      return (
-        <motion.div
-          key={menu.href}
-          variants={{
-            hidden: { opacity: 0, x: -12 },
-            show: { opacity: 1, x: 0 },
-          }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <Link
-            href={menu.href}
-            aria-current={active ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold transition-colors duration-200 ${
-              active
-                ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-            }`}
-          >
-            <Icon size={18} className={active ? "text-white" : "text-slate-400"} />
-            {menu.title}
-          </Link>
-        </motion.div>
-      );
-    });
+  useEffect(() => {
+    return () => {
+      if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    };
+  }, []);
+
+  // Hanya mouse yang memicu hover (layar sentuh memakai tombol)
+  const onPointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+    setHover(true);
+  };
+  const onPointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    // jeda singkat supaya menu tidak berkedip saat kursor bergeser sedikit
+    leaveTimer.current = setTimeout(() => {
+      setHover(false);
+      setHoveredItem(null);
+    }, 180);
+  };
 
   return (
     <MotionConfig reducedMotion="user">
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
-      {/* ===== Baris utama =====
-          max-w 1504px = 1440px konten + padding 2x32px, jadi tepi logo
-          sejajar dengan tepi konten di bawahnya. */}
-      <div className="mx-auto flex h-[72px] w-full max-w-[1504px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          {pengaturan.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={pengaturan.logo_url}
-              alt={`Logo ${pengaturan.nama_sekolah}`}
-              className="h-11 w-11 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1 shadow-sm"
-            />
-          ) : (
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black tracking-tight text-white shadow-sm">
-              {initials(pengaturan.nama_sekolah)}
-            </div>
-          )}
-          <div className="min-w-0">
-            <p className="truncate text-[14px] font-bold leading-tight tracking-tight text-[#14213d] sm:text-[15px]">
-              {pengaturan.nama_sekolah}
-            </p>
-            <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">
-              Sistem Peminjaman Sarpras
-            </p>
-          </div>
-        </Link>
-
-        {/* Menu satu baris: hanya di layar sangat lebar (>= 1400px) */}
-        <nav
-          className="ml-4 hidden flex-1 items-center gap-1 min-[1400px]:flex"
-          aria-label="Menu utama"
-          onMouseLeave={() => setHovered(null)}
-        >
-          {desktopLinks("row1")}
-        </nav>
-
-        <div className="ml-auto flex shrink-0 items-center gap-2 min-[1400px]:ml-0">
-          <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
-            <CalendarDays size={15} className="text-blue-600" />
-            <span className="hidden sm:inline">Tahun Pelajaran</span>
-            <span className="text-slate-900">{pengaturan.tahun_pelajaran}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            aria-expanded={open}
-            className="rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100 lg:hidden"
-          >
-            {open ? <X size={20} /> : <Menu size={20} />}
-          </button>
-        </div>
-      </div>
-
-      {/* ===== Baris kedua: menu untuk layar 1024–1399px ===== */}
-      <nav
-        className="hidden border-t border-slate-200/80 lg:block min-[1400px]:hidden"
-        aria-label="Menu utama"
+      <header
+        ref={headerRef}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+        className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl"
       >
-        <div
-          className="mx-auto flex w-full max-w-[1504px] items-center gap-1 px-8 py-2"
-          onMouseLeave={() => setHovered(null)}
-        >
-          {desktopLinks("row2")}
-        </div>
-      </nav>
-
-      {/* ===== Menu mobile / tablet (< 1024px) ===== */}
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.nav
-            key="mobile-nav"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25, ease: "easeInOut" }}
-            className="overflow-hidden border-t border-slate-200/80 bg-white lg:hidden"
-            aria-label="Menu utama"
-          >
-            <motion.div
-              initial="hidden"
-              animate="show"
-              variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.05 } } }}
-              className="space-y-1.5 px-4 pb-4 pt-3"
+        {/* ===== Baris utama: tombol (HP) | logo + nama di tengah | tahun pelajaran ===== */}
+        <div className="mx-auto grid h-[72px] w-full max-w-[1504px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center">
+            <button
+              type="button"
+              onClick={() => setPinned((v) => !v)}
+              aria-label={show ? "Tutup menu" : "Buka menu"}
+              aria-expanded={show}
+              aria-controls="menu-utama"
+              className="-ml-2 rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100 lg:hidden"
             >
-              {mobileLinks()}
-            </motion.div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </header>
+              {show ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
+
+          <Link href="/" className="flex min-w-0 max-w-[52vw] items-center justify-center gap-3 sm:max-w-none">
+            {pengaturan.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={pengaturan.logo_url}
+                alt={`Logo ${pengaturan.nama_sekolah}`}
+                className="h-11 w-11 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1 shadow-sm"
+              />
+            ) : (
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black tracking-tight text-white shadow-sm">
+                {initials(pengaturan.nama_sekolah)}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate text-[14px] font-bold leading-tight tracking-tight text-[#14213d] sm:text-[15px]">
+                {pengaturan.nama_sekolah}
+              </p>
+              <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">
+                Sistem Peminjaman Sarpras
+              </p>
+            </div>
+          </Link>
+
+          <div className="flex min-w-0 justify-end">
+            <div className="flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
+              <CalendarDays size={15} className="text-blue-600" />
+              <span className="hidden md:inline">Tahun Pelajaran</span>
+              <span className="text-slate-900">{pengaturan.tahun_pelajaran}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ===== Gagang kecil di tengah bawah header (desktop) =====
+            Petunjuk bahwa ada menu tersembunyi, sekaligus tombol untuk
+            membuka/menutup lewat klik atau keyboard. */}
+        <button
+          type="button"
+          onClick={() => setPinned((v) => !v)}
+          aria-label={show ? "Tutup menu" : "Buka menu"}
+          aria-expanded={show}
+          aria-controls="menu-utama"
+          className="absolute bottom-0 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm outline-none transition-colors hover:border-blue-200 hover:text-blue-600 focus-visible:ring-4 focus-visible:ring-blue-500/20 lg:flex"
+        >
+          <motion.span animate={{ rotate: show ? 180 : 0 }} transition={{ duration: 0.3, ease: smooth }}>
+            <ChevronDown size={15} />
+          </motion.span>
+        </button>
+
+        {/* ===== Panel menu: turun halus saat kursor diarahkan ke header =====
+            Melayang di atas konten (absolute), jadi halaman tidak bergeser. */}
+        <AnimatePresence>
+          {show && (
+            <motion.nav
+              id="menu-utama"
+              key="menu-utama"
+              aria-label="Menu utama"
+              initial={{ opacity: 0, y: -14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -14 }}
+              transition={{ duration: 0.28, ease: smooth }}
+              className="absolute inset-x-0 top-full border-b border-slate-200/80 bg-white/95 shadow-[0_22px_44px_rgba(16,24,40,.09)] backdrop-blur-xl"
+            >
+              <motion.div
+                initial="hidden"
+                animate="show"
+                variants={{ show: { transition: { staggerChildren: 0.045, delayChildren: 0.06 } } }}
+                onPointerLeave={() => setHoveredItem(null)}
+                className="mx-auto flex w-full max-w-[1504px] flex-col gap-1 px-4 pb-4 pt-3 sm:px-6 lg:flex-row lg:items-center lg:justify-center lg:gap-1.5 lg:px-8 lg:pb-5 lg:pt-4"
+              >
+                {allMenus.map((menu) => {
+                  const Icon = menu.icon;
+                  const active = isActive(menu.href);
+                  const isHovered = hoveredItem === menu.href && !active;
+
+                  return (
+                    <motion.div
+                      key={menu.href}
+                      variants={{
+                        hidden: { opacity: 0, y: -8 },
+                        show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: smooth } },
+                      }}
+                      whileTap={{ scale: 0.97 }}
+                      className="shrink-0"
+                    >
+                      <Link
+                        href={menu.href}
+                        aria-current={active ? "page" : undefined}
+                        onPointerEnter={(e) => e.pointerType === "mouse" && setHoveredItem(menu.href)}
+                        onFocus={() => setHoveredItem(menu.href)}
+                        onBlur={() => setHoveredItem(null)}
+                        className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/40 lg:inline-flex lg:gap-2 lg:px-4 lg:py-2.5 ${
+                          active ? "text-white" : isHovered ? "text-slate-900" : "text-slate-500"
+                        }`}
+                      >
+                        {/* pil abu-abu yang meluncur mengikuti kursor */}
+                        <AnimatePresence>
+                          {isHovered && (
+                            <motion.span
+                              layoutId="menu-hover"
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              exit={{ opacity: 0 }}
+                              transition={{ ...spring, opacity: { duration: 0.15 } }}
+                              className="absolute inset-0 rounded-xl bg-slate-100"
+                            />
+                          )}
+                        </AnimatePresence>
+
+                        {/* menu aktif */}
+                        {active && (
+                          <span className="absolute inset-0 rounded-xl bg-blue-600 shadow-md shadow-blue-600/25" />
+                        )}
+
+                        <Icon
+                          size={17}
+                          className={`relative z-10 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 ${
+                            active ? "text-white" : "text-slate-400 group-hover:text-blue-600"
+                          }`}
+                        />
+                        <span className="relative z-10">{menu.title}</span>
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </header>
     </MotionConfig>
   );
 }
