@@ -10,6 +10,7 @@ import {
   FilePlus2,
   ShieldCheck,
   Settings,
+  Boxes,
   ChevronDown,
   Menu,
   X,
@@ -25,6 +26,7 @@ const menus = [
 
 // Hanya tampil untuk admin
 const adminMenus = [
+  { title: "Inventaris", href: "/admin/inventaris", icon: Boxes },
   { title: "Pengaturan Sekolah", href: "/admin/pengaturan", icon: Settings },
 ];
 
