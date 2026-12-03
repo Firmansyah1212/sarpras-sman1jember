@@ -15,9 +15,10 @@ export default function InventarisTabs() {
   const pathname = usePathname();
 
   return (
+    // HP: kotak 2x2 supaya keempat tab langsung terlihat. Layar sedang ke atas: satu baris.
     <nav
       aria-label="Menu inventaris"
-      className="flex gap-1.5 overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="grid grid-cols-2 gap-1.5 rounded-2xl border border-slate-200/80 bg-white p-1.5 sm:flex sm:flex-wrap"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
@@ -27,14 +28,14 @@ export default function InventarisTabs() {
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold transition-all sm:justify-start sm:px-4 ${
               active
                 ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
                 : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
             }`}
           >
-            <Icon size={16} className={active ? "text-white" : "text-slate-400"} />
-            {tab.title}
+            <Icon size={16} className={`shrink-0 ${active ? "text-white" : "text-slate-400"}`} />
+            <span className="truncate">{tab.title}</span>
           </Link>
         );
       })}
