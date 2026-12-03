@@ -130,7 +130,7 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
         className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl"
       >
         {/* ===== Baris utama: tombol (HP) | logo + nama di tengah | tahun pelajaran ===== */}
-        <div className="mx-auto grid h-[72px] w-full max-w-[1504px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto grid h-[72px] w-full max-w-[1504px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center">
             <button
               type="button"
@@ -138,38 +138,38 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
               aria-label={show ? "Tutup menu" : "Buka menu"}
               aria-expanded={show}
               aria-controls="menu-utama"
-              className="-ml-2 rounded-xl p-2.5 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+              className="-ml-1 rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
             >
               {show ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
 
-          <Link href="/" className="flex min-w-0 max-w-[52vw] items-center justify-center gap-3 sm:max-w-none">
+          <Link href="/" className="flex min-w-0 items-center justify-center gap-2.5 sm:gap-3">
             {pengaturan.logo_url ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={pengaturan.logo_url}
                 alt={`Logo ${pengaturan.nama_sekolah}`}
-                className="h-11 w-11 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1 shadow-sm"
+                className="h-10 w-10 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1 shadow-sm sm:h-11 sm:w-11"
               />
             ) : (
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black tracking-tight text-white shadow-sm">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black tracking-tight text-white shadow-sm sm:h-11 sm:w-11">
                 {initials(pengaturan.nama_sekolah)}
               </div>
             )}
             <div className="min-w-0">
-              <p className="truncate text-[14px] font-bold leading-tight tracking-tight text-[#14213d] sm:text-[15px]">
+              <p className="line-clamp-2 text-[13px] font-bold leading-tight tracking-tight text-[#14213d] sm:truncate sm:text-[15px]">
                 {pengaturan.nama_sekolah}
               </p>
-              <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">
+              <p className="mt-0.5 hidden truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400 sm:block">
                 Sistem Peminjaman Sarpras
               </p>
             </div>
           </Link>
 
           <div className="flex min-w-0 justify-end">
-            <div className="flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
-              <CalendarDays size={15} className="text-blue-600" />
+            <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 sm:gap-2 sm:px-3 sm:text-xs">
+              <CalendarDays size={15} className="hidden text-blue-600 min-[400px]:block" />
               <span className="hidden md:inline">Tahun Pelajaran</span>
               <span className="text-slate-900">{pengaturan.tahun_pelajaran}</span>
             </div>
