@@ -11,6 +11,8 @@ import {
   ShieldCheck,
   Settings,
   Boxes,
+  ClipboardCheck,
+  Trophy,
   ChevronDown,
   Menu,
   X,
@@ -21,12 +23,14 @@ const menus = [
   { title: "Dashboard", href: "/", icon: LayoutDashboard },
   { title: "Ajukan Peminjaman", href: "/pinjam", icon: FilePlus2 },
   { title: "Daftar Peminjaman", href: "/daftar", icon: CalendarDays },
+  { title: "Ajukan Kurasi", href: "/kurasi", icon: Trophy },
   { title: "Panel Admin", href: "/admin", icon: ShieldCheck },
 ];
 
 // Hanya tampil untuk admin
 const adminMenus = [
   { title: "Inventaris", href: "/admin/inventaris", icon: Boxes },
+  { title: "Data Kurasi", href: "/admin/kurasi", icon: ClipboardCheck },
   { title: "Pengaturan Sekolah", href: "/admin/pengaturan", icon: Settings },
 ];
 
@@ -213,7 +217,7 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
                 animate="show"
                 variants={{ show: { transition: { staggerChildren: 0.045, delayChildren: 0.06 } } }}
                 onPointerLeave={() => setHoveredItem(null)}
-                className="mx-auto flex w-full max-w-[1504px] flex-col gap-1 px-4 pb-4 pt-3 sm:px-6 lg:flex-row lg:items-center lg:justify-center lg:gap-1.5 lg:px-8 lg:pb-5 lg:pt-4"
+                className="mx-auto flex w-full max-w-[1504px] flex-col gap-1 px-4 pb-4 pt-3 sm:px-6 lg:flex-row lg:flex-wrap lg:items-center lg:justify-center lg:gap-1.5 lg:px-8 lg:pb-5 lg:pt-4"
               >
                 {allMenus.map((menu) => {
                   const Icon = menu.icon;
