@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ClipboardList, PackageMinus, PackagePlus } from "lucide-react";
+import { Boxes, ClipboardCheck, ClipboardList, PackageMinus, PackagePlus, QrCode } from "lucide-react";
 
 const tabs = [
   { title: "Data Barang", href: "/admin/inventaris", icon: Boxes },
   { title: "Barang Masuk", href: "/admin/inventaris/masuk", icon: PackagePlus },
   { title: "Barang Keluar", href: "/admin/inventaris/keluar", icon: PackageMinus },
   { title: "Stok Habis Pakai", href: "/admin/inventaris/habis-pakai", icon: ClipboardList },
+  { title: "Stock Opname", href: "/admin/inventaris/opname", icon: ClipboardCheck },
+  { title: "Label QR", href: "/admin/inventaris/label", icon: QrCode },
 ];
 
 export default function InventarisTabs() {
@@ -22,7 +24,11 @@ export default function InventarisTabs() {
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
-        const active = pathname === tab.href;
+        // Data Barang juga aktif di halaman detail barang; tab lain aktif untuk halaman di bawahnya
+        const active =
+          tab.href === "/admin/inventaris"
+            ? pathname === tab.href || pathname.startsWith("/admin/inventaris/barang")
+            : pathname === tab.href || pathname.startsWith(tab.href + "/");
         return (
           <Link
             key={tab.href}

@@ -5,13 +5,13 @@ import { supabaseAdmin } from './supabase/admin';
 import type { Barang, JenisTransaksi, Transaksi } from './inventaris-config';
 
 // Halaman inventaris khusus admin: wajib login
-export async function requireAdminPage() {
+export async function requireAdminPage(next?: string) {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect('/admin/login');
+  if (!user) redirect(next ? `/admin/login?next=${encodeURIComponent(next)}` : '/admin/login');
   return user;
 }
 

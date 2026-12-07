@@ -14,10 +14,10 @@ export default function AppLayout({ children, pengaturan, isAdmin }: Props) {
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f7fb]">
       <Navbar pengaturan={pengaturan} isAdmin={isAdmin} />
-      <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
         <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>
-      <footer className="px-6 pb-6 text-center text-[11px] uppercase tracking-wide text-slate-400">
+      <footer className="px-6 pb-6 text-center print:hidden text-[11px] uppercase tracking-wide text-slate-400">
         SISTEM INFORMASI SARANA DAN PRASARANA · {pengaturan.nama_sekolah}
       </footer>
     </div>

@@ -35,8 +35,15 @@ export default function LoginAdmin() {
       return;
     }
 
-    router.replace('/admin');
-router.refresh();
+    // Kembali ke halaman tujuan (mis. barang yang QR-nya dipindai). Hanya path /admin... di situs ini.
+    const next = new URLSearchParams(window.location.search).get('next');
+    const target =
+      next && next.startsWith('/admin') && !next.startsWith('//') && !next.includes('\\')
+        ? next
+        : '/admin';
+
+    router.replace(target);
+    router.refresh();
   };
 
   return (

@@ -9,6 +9,7 @@ import {
   PackageMinus,
   PackagePlus,
   Pencil,
+  QrCode,
   Plus,
   Search,
   Trash2,
@@ -24,6 +25,7 @@ import {
   type KategoriBarang,
 } from "@/lib/inventaris-config";
 import StatusBadge from "./StatusBadge";
+import BarangQrModal from "./BarangQrModal";
 
 const fieldClass =
   "mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10";
@@ -59,6 +61,7 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
   const [kategori, setKategori] = useState<"semua" | KategoriBarang>("semua");
   const [modal, setModal] = useState<{ mode: "add" } | { mode: "edit"; barang: Barang } | null>(null);
   const [toDelete, setToDelete] = useState<Barang | null>(null);
+  const [qrBarang, setQrBarang] = useState<Barang | null>(null);
   const [flash, setFlash] = useState<Flash>(null);
 
   const filtered = useMemo(() => {
@@ -161,7 +164,7 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
                 {filtered.map((b) => (
                   <tr key={b.id} className="transition hover:bg-slate-50/70">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-800">{b.nama}</p>
+                      <Link href={`/admin/inventaris/barang/${b.id}`} className="font-semibold text-slate-800 hover:text-blue-600 hover:underline">{b.nama}</Link>
                       <p className="mt-0.5 text-xs text-slate-500">
                         {[b.kode, b.lokasi].filter(Boolean).join(" · ") || "—"}
                       </p>
@@ -185,6 +188,9 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
                         <IconLink href={`/admin/inventaris/keluar?barang=${b.id}`} label="Barang keluar" tone="rose">
                           <PackageMinus size={16} />
                         </IconLink>
+                        <IconButton label="Lihat QR" onClick={() => setQrBarang(b)}>
+                          <QrCode size={16} />
+                        </IconButton>
                         <IconButton label="Edit" onClick={() => setModal({ mode: "edit", barang: b })}>
                           <Pencil size={16} />
                         </IconButton>
@@ -205,7 +211,7 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
               <div key={b.id} className="rounded-2xl border border-slate-200/80 bg-white p-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="font-semibold text-slate-800">{b.nama}</p>
+                    <Link href={`/admin/inventaris/barang/${b.id}`} className="font-semibold text-slate-800 hover:text-blue-600 hover:underline">{b.nama}</Link>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {[b.kode, b.lokasi].filter(Boolean).join(" · ") || KATEGORI_LABEL[b.kategori]}
                     </p>
@@ -225,6 +231,9 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
                     <IconLink href={`/admin/inventaris/keluar?barang=${b.id}`} label="Barang keluar" tone="rose">
                       <PackageMinus size={17} />
                     </IconLink>
+                    <IconButton label="Lihat QR" onClick={() => setQrBarang(b)}>
+                      <QrCode size={17} />
+                    </IconButton>
                     <IconButton label="Edit" onClick={() => setModal({ mode: "edit", barang: b })}>
                       <Pencil size={17} />
                     </IconButton>
@@ -254,6 +263,8 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
           }}
         />
       )}
+
+      {qrBarang && <BarangQrModal barang={qrBarang} onClose={() => setQrBarang(null)} />}
 
       {toDelete && (
         <DeleteDialog

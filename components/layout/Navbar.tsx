@@ -133,7 +133,7 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
         ref={headerRef}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
-        className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl"
+        className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl print:hidden"
       >
         {/* ===== Baris utama: tombol (HP) | logo + nama di tengah | tahun pelajaran ===== */}
         <div className="mx-auto grid h-[72px] w-full max-w-[1504px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:px-6 lg:px-8">
