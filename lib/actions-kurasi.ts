@@ -12,6 +12,7 @@ import {
   STATUS_KURASI,
   allowedMimes,
   fileSpec,
+  hasValidSignature,
   linkKey,
   normalizePhone,
   normalizeUrl,
@@ -31,6 +32,75 @@ const MAX_TOTAL_FILES = FILE_FIELDS.reduce((sum, f) => sum + f.max, 0);
 
 const safeName = (name: string) =>
   name.replace(/[^a-zA-Z0-9._-]/g, '_').replace(/_+/g, '_').slice(-80) || 'berkas';
+
+// Baca maksimal `max` byte pertama dari respons (aman walau server mengabaikan header Range)
+async function readHead(res: Response, max: number): Promise<Uint8Array> {
+  const reader = res.body?.getReader();
+  if (!reader) return new Uint8Array(await res.arrayBuffer()).slice(0, max);
+
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (total < max) {
+      const { done, value } = await reader.read();
+      if (done || !value) break;
+      chunks.push(value);
+      total += value.length;
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+
+  const out = new Uint8Array(Math.min(total, max));
+  let offset = 0;
+  for (const chunk of chunks) {
+    const take = Math.min(chunk.length, out.length - offset);
+    out.set(chunk.subarray(0, take), offset);
+    offset += take;
+    if (offset >= out.length) break;
+  }
+  return out;
+}
+
+// Pastikan setiap berkas benar-benar ada di penyimpanan dan isinya PDF/PNG asli
+// (bukan file lain yang hanya diganti nama atau diberi tipe palsu).
+async function verifyUploadedFiles(files: KurasiFileMeta[]): Promise<string | null> {
+  const { data: signed, error } = await supabaseAdmin.storage
+    .from(KURASI_BUCKET)
+    .createSignedUrls(
+      files.map((f) => f.path),
+      120
+    );
+  if (error || !signed) return 'Gagal memeriksa berkas yang diunggah. Silakan coba lagi.';
+
+  const urlByPath = new Map<string, string>();
+  for (const s of signed) if (s.path && s.signedUrl) urlByPath.set(s.path, s.signedUrl);
+
+  const results = await Promise.all(
+    files.map(async (f) => {
+      const spec = fileSpec(f.field);
+      const url = urlByPath.get(f.path);
+      if (!spec || !url) return `Berkas "${f.name}" tidak ditemukan. Silakan unggah ulang.`;
+
+      try {
+        const res = await fetch(url, { headers: { Range: 'bytes=0-1023' }, cache: 'no-store' });
+        if (!res.ok) return `Berkas "${f.name}" tidak ditemukan. Silakan unggah ulang.`;
+
+        const head = await readHead(res, 1024);
+        if (!hasValidSignature(spec.kind, head)) {
+          return spec.kind === 'png'
+            ? `"${f.name}" bukan berkas PNG yang valid.`
+            : `"${f.name}" bukan berkas PDF yang valid.`;
+        }
+        return null;
+      } catch {
+        return `Gagal memeriksa berkas "${f.name}". Silakan coba lagi.`;
+      }
+    })
+  );
+
+  return results.find((r) => r !== null) ?? null;
+}
 
 async function removeFiles(paths: string[]) {
   if (paths.length === 0) return;
@@ -170,6 +240,9 @@ export async function submitKurasi(sub: KurasiSubmission): Promise<ActionResult>
     }
     if (!sub.pernyataan) return fail('Centang pernyataan kebenaran data terlebih dahulu.');
 
+    const verifyError = await verifyUploadedFiles(files);
+    if (verifyError) return fail(verifyError);
+
     const capaian = values.capaian_prestasi === 'Lainnya' ? values.capaian_lainnya : values.capaian_prestasi;
 
     // ---- cegah kiriman ganda untuk prestasi yang sama ----
@@ -191,7 +264,7 @@ export async function submitKurasi(sub: KurasiSubmission): Promise<ActionResult>
     for (const spec of FILE_FIELDS) {
       if (!spec.hasLink) continue;
       const t = (values[linkKey(spec.key)] ?? '').slice(0, 500);
-      if (t) tautan[spec.key] = t;
+      if (t) tautan[spec.key] = normalizeUrl(t);
     }
 
     const { error } = await supabaseAdmin.from('kurasi_prestasi').insert({

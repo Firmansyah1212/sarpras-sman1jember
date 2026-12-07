@@ -24,8 +24,8 @@ export default function KurasiPage() {
           <p className="font-semibold">Siapkan dulu sebelum mengisi:</p>
           <p>
             Pas foto resmi 4x6, sertifikat, SK atau daftar pemenang, foto saat lomba, juknis lomba, serta bukti
-            pendukung ajang (tautan boleh menggantikan berkas). Format berkas PDF, JPG, PNG, atau WEBP. Foto akan
-            dikecilkan otomatis.
+            pendukung ajang. Semua bukti berupa <b>PDF</b> (foto bisa digabung dalam satu PDF) atau berupa tautan,
+            misalnya Google Drive. Khusus <b>pas foto wajib berformat PNG</b>.
           </p>
         </div>
       </div>

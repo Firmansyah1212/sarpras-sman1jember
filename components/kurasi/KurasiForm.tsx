@@ -34,29 +34,33 @@ const fieldClass =
 const okBorder = "border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-blue-500/10";
 const errBorder = "border-rose-400 focus:border-rose-500 focus:ring-rose-500/10";
 
-/* ---------- kecilkan foto sebelum diunggah ---------- */
-async function compressImage(file: File, maxDim = 2000, quality = 0.85): Promise<File> {
-  if (!file.type.startsWith("image/")) return file;
+/* ---------- kecilkan pas foto PNG yang terlalu besar ----------
+   Format tetap PNG (tidak diubah ke JPG). Hanya dikecilkan jika sisi terpanjangnya
+   lebih dari 1200 px (cukup untuk pas foto 4x6) dan hasilnya memang lebih kecil. */
+async function shrinkPng(file: File, maxDim = 1200): Promise<File> {
+  if (file.type !== "image/png") return file;
   try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1) {
+      bitmap.close?.();
+      return file;
+    }
+
     const w = Math.max(1, Math.round(bitmap.width * scale));
     const h = Math.max(1, Math.round(bitmap.height * scale));
-
     const canvas = document.createElement("canvas");
     canvas.width = w;
     canvas.height = h;
     const ctx = canvas.getContext("2d");
     if (!ctx) return file;
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, w, h);
     ctx.drawImage(bitmap, 0, 0, w, h);
     bitmap.close?.();
 
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", quality));
-    if (!blob || (scale === 1 && blob.size >= file.size)) return file;
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+    if (!blob || blob.size >= file.size) return file;
 
-    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+    return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".png", { type: "image/png" });
   } catch {
     return file;
   }
@@ -217,8 +221,8 @@ export default function KurasiForm() {
 
       const prepared: { field: string; file: File }[] = [];
       for (let i = 0; i < flat.length; i++) {
-        setProgress({ done: i, total: flat.length, label: "Mengoptimalkan foto..." });
-        prepared.push({ field: flat[i].field, file: await compressImage(flat[i].file) });
+        setProgress({ done: i, total: flat.length, label: "Memeriksa berkas..." });
+        prepared.push({ field: flat[i].field, file: await shrinkPng(flat[i].file) });
       }
 
       // 2. Minta tautan unggah dari server
@@ -439,7 +443,7 @@ export default function KurasiForm() {
           <>
             <div>
               <h2 className="text-base font-bold text-[#14213d]">Bukti Prestasi</h2>
-              <p className="mt-1 text-xs text-slate-500">Unggah dokumen dan foto yang membuktikan prestasimu.</p>
+              <p className="mt-1 text-xs text-slate-500">Unggah berkas PDF atau isi tautan (mis. Google Drive) yang membuktikan prestasimu.</p>
             </div>
             <div className="space-y-4">
               {["sk_pemenang", "sertifikat", "foto_juara", "foto_lomba", "juknis"].map(renderFile)}

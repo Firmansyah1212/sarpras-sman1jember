@@ -8,6 +8,7 @@ import {
   acceptAttr,
   allowedMimes,
   fmtBytes,
+  hasValidSignature,
   kindLabel,
   type FileSpec,
 } from "@/lib/kurasi-config";
@@ -34,7 +35,7 @@ export default function FileField({ spec, files, onFiles, link = "", onLink, err
     return () => previews.forEach((u) => u && URL.revokeObjectURL(u));
   }, [previews]);
 
-  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const pick = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const picked: File[] = Array.from(e.target.files ?? []);
     e.target.value = ""; // supaya berkas yang sama bisa dipilih ulang
     if (picked.length === 0) return;
@@ -52,6 +53,12 @@ export default function FileField({ spec, files, onFiles, link = "", onLink, err
       const limit = f.type === "application/pdf" ? MAX_FILE_BYTES : MAX_PICK_BYTES;
       if (f.size > limit) {
         setLocalError(`"${f.name}" terlalu besar (maksimal ${fmtBytes(limit)}).`);
+        continue;
+      }
+      // Periksa isi berkas, bukan hanya nama/tipenya
+      const head = new Uint8Array(await f.slice(0, 1024).arrayBuffer());
+      if (!hasValidSignature(spec.kind, head)) {
+        setLocalError(`"${f.name}" bukan berkas ${kindLabel(spec.kind)} yang valid.`);
         continue;
       }
       if (accepted.length >= room) {
@@ -86,9 +93,9 @@ export default function FileField({ spec, files, onFiles, link = "", onLink, err
       {spec.hasLink && onLink && (
         <div className="mt-3">
           <label htmlFor={`link-${spec.key}`} className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
-            <Link2 size={13} /> Tautan atau keterangan bukti
+            <Link2 size={13} /> Tautan bukti (mis. Google Drive)
             {spec.proof === "file_or_link" && (
-              <span className="font-normal text-slate-400">(isi tautan, atau unggah berkas di bawah)</span>
+              <span className="font-normal text-slate-400">(isi tautan, atau unggah PDF di bawah)</span>
             )}
           </label>
           <input
@@ -123,8 +130,8 @@ export default function FileField({ spec, files, onFiles, link = "", onLink, err
           {files.length === 0 ? "Pilih berkas" : spec.max === 1 ? "Ganti berkas" : "Tambah berkas"}
         </button>
         <p className="mt-1.5 text-[11px] text-slate-400">
-          {kindLabel(spec.kind)}
-          {spec.max > 1 ? ` · maksimal ${spec.max} berkas` : ""} · foto otomatis dikecilkan
+          Format {kindLabel(spec.kind)}
+          {spec.max > 1 ? ` · maksimal ${spec.max} berkas` : ""} · maks. {fmtBytes(MAX_FILE_BYTES)} per berkas
         </p>
       </div>
 

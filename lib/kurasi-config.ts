@@ -93,7 +93,7 @@ export const FIELDS: FieldSpec[] = [
 /* ------------------------------------------------------------------ */
 /* Kolom berkas / tautan                                               */
 /* ------------------------------------------------------------------ */
-export type FileKind = 'image' | 'doc'; // image = foto saja; doc = PDF atau foto
+export type FileKind = 'pdf' | 'png'; // pdf = semua berkas bukti; png = khusus pas foto 4x6
 
 export interface FileSpec {
   key: string;
@@ -107,19 +107,19 @@ export interface FileSpec {
 }
 
 export const FILE_FIELDS: FileSpec[] = [
-  { key: 'foto_resmi', label: 'Foto Resmi 4x6', step: 1, kind: 'image', max: 1, proof: 'file', hasLink: false, help: 'Pas foto resmi (JPG, PNG, atau WEBP).' },
+  { key: 'foto_resmi', label: 'Foto Resmi 4x6', step: 1, kind: 'png', max: 1, proof: 'file', hasLink: false, help: 'Pas foto resmi dengan format PNG (wajib).' },
 
-  { key: 'sk_pemenang', label: 'SK / Daftar Pemenang / Surat Keterangan Pemenang', step: 3, kind: 'doc', max: 5, proof: 'file_or_link', hasLink: true, help: 'Lengkapi dengan SK/daftar pemenang atau surat keterangan sebagai pemenang dari penyelenggara, atau bukti lain pendukung capaian prestasi. Boleh berupa tautan daftar pemenang dari website.' },
-  { key: 'sertifikat', label: 'Sertifikat Lomba', step: 3, kind: 'doc', max: 3, proof: 'file', hasLink: false },
-  { key: 'foto_juara', label: 'Foto Juara saat Ikut Lomba', step: 3, kind: 'image', max: 3, proof: 'file', hasLink: false },
-  { key: 'foto_lomba', label: 'Foto saat Mengikuti Lomba', step: 3, kind: 'image', max: 5, proof: 'file', hasLink: false, help: 'Jika lomba online, boleh berupa screenshot.' },
-  { key: 'juknis', label: 'Juknis Lomba / Buku Panduan Mengikuti Lomba', step: 3, kind: 'doc', max: 3, proof: 'file_or_link', hasLink: true },
+  { key: 'sk_pemenang', label: 'SK / Daftar Pemenang / Surat Keterangan Pemenang', step: 3, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Unggah PDF atau isi tautan. Lengkapi dengan SK/daftar pemenang atau surat keterangan sebagai pemenang dari penyelenggara, atau bukti lain pendukung capaian prestasi. Boleh berupa tautan daftar pemenang dari website.' },
+  { key: 'sertifikat', label: 'Sertifikat Lomba', step: 3, kind: 'pdf', max: 3, proof: 'file', hasLink: false, help: 'Unggah dalam bentuk PDF.' },
+  { key: 'foto_juara', label: 'Foto Juara saat Ikut Lomba', step: 3, kind: 'pdf', max: 3, proof: 'file_or_link', hasLink: true, help: 'Unggah dalam bentuk PDF (foto bisa digabung dalam satu PDF), atau isi tautan ke foto, misalnya Google Drive.' },
+  { key: 'foto_lomba', label: 'Foto saat Mengikuti Lomba', step: 3, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Unggah dalam bentuk PDF, atau isi tautan ke foto. Jika lomba online, boleh berupa screenshot.' },
+  { key: 'juknis', label: 'Juknis Lomba / Buku Panduan Mengikuti Lomba', step: 3, kind: 'pdf', max: 3, proof: 'file_or_link', hasLink: true },
 
-  { key: 'konsistensi', label: 'Bukti Konsistensi Frekuensi Penyelenggaraan', step: 4, kind: 'doc', max: 5, proof: 'file_or_link', hasLink: true, help: 'Konsistensi kekerapan penyelenggaraan ditentukan oleh keberkalaan lomba, misalnya semesteran, tahunan, dua tahunan, dan seterusnya. Lampirkan bukti dokumen atau tautan kekerapan penyelenggaraan ajang.' },
-  { key: 'sarpras', label: 'Sarana dan Prasarana Ajang', step: 4, kind: 'doc', max: 5, proof: 'file_or_link', hasLink: true, help: 'Sarana adalah peralatan yang dipakai langsung dalam ajang untuk menjamin standar mutu. Prasarana adalah fasilitas yang menunjang terselenggaranya ajang. Lampirkan dokumentasi pelaksanaan jika lomba luring, atau video/foto (screenshot) jalannya lomba jika daring.' },
-  { key: 'penghargaan', label: 'Bukti Penghargaan / Apresiasi dari Penyelenggara', step: 4, kind: 'doc', max: 5, proof: 'file_or_link', hasLink: true, help: 'Penghargaan dapat berupa sertifikat, medali, trofi, uang tunai, beasiswa, program pembinaan, dan lainnya. Jawaban perlu dibuktikan dengan berkas atau tautan, boleh lebih dari satu.' },
-  { key: 'dokumen_standar', label: 'Dokumen Standar Penyelenggaraan Ajang', step: 4, kind: 'doc', max: 5, proof: 'file_or_link', hasLink: true, help: 'Dokumen standar memuat visi dan misi, tujuan, prosedur penyelenggaraan, dan kriteria penilaian. Boleh lebih dari satu.' },
-  { key: 'tingkatan_seleksi_bukti', label: 'Bukti Tingkatan Seleksi Ajang', step: 4, kind: 'doc', max: 5, proof: 'file_or_link', hasLink: true, help: 'Ajang dapat diselenggarakan bertingkat (kabupaten/kota, provinsi, nasional, internasional) dengan tahapan seperti penyisihan, semifinal, dan final. Lampirkan bukti dokumen atau tautan.' },
+  { key: 'konsistensi', label: 'Bukti Konsistensi Frekuensi Penyelenggaraan', step: 4, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Konsistensi kekerapan penyelenggaraan ditentukan oleh keberkalaan lomba, misalnya semesteran, tahunan, dua tahunan, dan seterusnya. Lampirkan bukti dokumen atau tautan kekerapan penyelenggaraan ajang.' },
+  { key: 'sarpras', label: 'Sarana dan Prasarana Ajang', step: 4, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Sarana adalah peralatan yang dipakai langsung dalam ajang untuk menjamin standar mutu. Prasarana adalah fasilitas yang menunjang terselenggaranya ajang. Lampirkan dokumentasi pelaksanaan jika lomba luring, atau video/foto (screenshot) jalannya lomba jika daring.' },
+  { key: 'penghargaan', label: 'Bukti Penghargaan / Apresiasi dari Penyelenggara', step: 4, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Penghargaan dapat berupa sertifikat, medali, trofi, uang tunai, beasiswa, program pembinaan, dan lainnya. Jawaban perlu dibuktikan dengan berkas atau tautan, boleh lebih dari satu.' },
+  { key: 'dokumen_standar', label: 'Dokumen Standar Penyelenggaraan Ajang', step: 4, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Dokumen standar memuat visi dan misi, tujuan, prosedur penyelenggaraan, dan kriteria penilaian. Boleh lebih dari satu.' },
+  { key: 'tingkatan_seleksi_bukti', label: 'Bukti Tingkatan Seleksi Ajang', step: 4, kind: 'pdf', max: 5, proof: 'file_or_link', hasLink: true, help: 'Ajang dapat diselenggarakan bertingkat (kabupaten/kota, provinsi, nasional, internasional) dengan tahapan seperti penyisihan, semifinal, dan final. Lampirkan bukti dokumen atau tautan.' },
 ];
 
 export const FILE_FIELD_KEYS = FILE_FIELDS.map((f) => f.key);
@@ -132,14 +132,26 @@ export const linkKey = (key: string) => `tautan_${key}`;
 export const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB (sesudah foto dikecilkan)
 export const MAX_PICK_BYTES = 25 * 1024 * 1024; // batas file yang boleh dipilih (foto akan dikecilkan)
 
-export const MIME_IMAGE = ['image/jpeg', 'image/png', 'image/webp'];
-export const MIME_DOC = ['application/pdf', ...MIME_IMAGE];
+export const MIME_PDF = 'application/pdf';
+export const MIME_PNG = 'image/png';
 
-export const allowedMimes = (kind: FileKind) => (kind === 'image' ? MIME_IMAGE : MIME_DOC);
-export const acceptAttr = (kind: FileKind) =>
-  kind === 'image' ? 'image/jpeg,image/png,image/webp' : 'application/pdf,image/jpeg,image/png,image/webp';
-export const kindLabel = (kind: FileKind) =>
-  kind === 'image' ? 'JPG, PNG, atau WEBP' : 'PDF, JPG, PNG, atau WEBP';
+export const allowedMimes = (kind: FileKind) => (kind === 'png' ? [MIME_PNG] : [MIME_PDF]);
+export const acceptAttr = (kind: FileKind) => (kind === 'png' ? 'image/png' : 'application/pdf');
+export const kindLabel = (kind: FileKind) => (kind === 'png' ? 'PNG' : 'PDF');
+
+// Periksa isi berkas (bukan sekadar nama/tipe yang diklaim): PDF diawali "%PDF", PNG punya tanda tangan 8 byte.
+export function hasValidSignature(kind: FileKind, head: Uint8Array): boolean {
+  if (kind === 'png') {
+    const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+    return head.length >= 8 && sig.every((b, i) => head[i] === b);
+  }
+  // PDF: "%PDF" boleh muncul dalam 1024 byte pertama (toleransi pembaca PDF)
+  const limit = Math.min(head.length, 1024) - 3;
+  for (let i = 0; i < limit; i++) {
+    if (head[i] === 0x25 && head[i + 1] === 0x50 && head[i + 2] === 0x44 && head[i + 3] === 0x46) return true;
+  }
+  return false;
+}
 
 /* ------------------------------------------------------------------ */
 /* Tipe payload                                                        */
@@ -267,14 +279,17 @@ export function validateStep(
     const link = spec.hasLink ? v(linkKey(spec.key)) : '';
 
     if (link) {
-      if (link.length > 500) errors[spec.key] = 'Tautan/keterangan maksimal 500 karakter.';
+      if (link.length > 500) errors[spec.key] = 'Tautan maksimal 500 karakter.';
+      else if (!isValidUrl(link)) {
+        errors[spec.key] = 'Tautan tidak valid. Tulis alamat lengkap, misalnya https://drive.google.com/...';
+      }
     }
     if (count > spec.max) {
       errors[spec.key] = `Maksimal ${spec.max} berkas.`;
     } else if (spec.proof === 'file' && count === 0) {
       errors[spec.key] = `${spec.label} wajib diunggah.`;
     } else if (spec.proof === 'file_or_link' && count === 0 && !link) {
-      errors[spec.key] = 'Unggah berkas atau isi tautan sebagai bukti.';
+      errors[spec.key] = 'Unggah berkas PDF atau isi tautan sebagai bukti.';
     }
   }
 
