@@ -2,8 +2,10 @@ import { ClipboardList, Clock3, CheckCircle2, XCircle, CalendarDays, DoorOpen, A
 import StatsCard from "@/components/StatsCard";
 import QuickAction from "@/components/QuickAction";
 import InfoCard from "@/components/InfoCard";
+import JadwalPenggunaan from "@/components/JadwalPenggunaan";
 import { cardThemes } from "@/components/cardThemes";
 import { getPengaturan } from "@/lib/pengaturan";
+import { getJadwalPenggunaan } from "@/lib/jadwal";
 import { getSemuaPeminjaman, getPeminjamanHariIni, getJadwalAktif, getRuanganDigunakan } from "@/lib/actions";
 
 export default async function HomePage() {
@@ -16,6 +18,7 @@ export default async function HomePage() {
   const hariIni = await getPeminjamanHariIni();
   const jadwalAktif = await getJadwalAktif();
   const ruanganDigunakan = await getRuanganDigunakan();
+  const jadwal = await getJadwalPenggunaan();
 
   return (
     <div className="space-y-8">
@@ -67,6 +70,8 @@ export default async function HomePage() {
           </InfoCard>
         </div>
       </section>
+
+      <JadwalPenggunaan data={jadwal} />
     </div>
   );
 }

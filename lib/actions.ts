@@ -4,12 +4,17 @@
 import { supabaseAdmin } from './supabase/admin';
 import { revalidatePath } from 'next/cache';
 
+// Tanggal hari ini menurut WIB (YYYY-MM-DD). Server Vercel memakai UTC, sehingga
+// new Date().toISOString() salah hari antara pukul 00.00 sampai 07.00 WIB.
+const hariIniWIB = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+
 // ==========================================
 // DASHBOARD
 // ==========================================
 
 export async function getPeminjamanHariIni() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = hariIniWIB();
 
   const { count, error } = await supabaseAdmin
     .from('peminjaman')
@@ -23,7 +28,7 @@ export async function getPeminjamanHariIni() {
 }
 
 export async function getJadwalAktif() {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = hariIniWIB();
 
   const { count, error } = await supabaseAdmin
     .from('peminjaman')
