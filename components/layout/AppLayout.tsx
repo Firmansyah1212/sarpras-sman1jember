@@ -18,7 +18,7 @@ export default function AppLayout({ children, pengaturan, isAdmin }: Props) {
         <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>
       <footer className="px-6 pb-6 text-center print:hidden text-[11px] uppercase tracking-wide text-slate-400">
-        SISTEM INFORMASI SARANA DAN PRASARANA · {pengaturan.nama_sekolah}
+        SISTEM INFORMASI {pengaturan.nama_sekolah}
       </footer>
     </div>
   );

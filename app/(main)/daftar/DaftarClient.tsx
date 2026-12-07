@@ -226,7 +226,7 @@ export default function DaftarClient({ data }: { data: Peminjaman[] }) {
         )}
         <div className="flex flex-col gap-1 border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>Menampilkan <strong className="font-semibold text-slate-600">{filtered.length}</strong> dari <strong className="font-semibold text-slate-600">{data.length}</strong> data peminjaman</span>
-          <span>Si-Sarpras · SMA Negeri 1 Jember</span>
+          <span>Sistem Informasi SMA Negeri 1 Jember</span>
         </div>
       </section>
 

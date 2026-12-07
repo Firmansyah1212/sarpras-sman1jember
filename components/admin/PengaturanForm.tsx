@@ -269,34 +269,34 @@ export default function PengaturanForm({ initial }: { initial: Pengaturan }) {
       {/* ===== Kolom kanan: pratinjau ===== */}
       <aside className="h-fit space-y-4 lg:sticky lg:top-[100px]">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Pratinjau sidebar</p>
-          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[#111d35] p-4 text-white">
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Pratinjau header</p>
+          <div className="mt-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-[#14213d] shadow-sm">
             {previewUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={previewUrl}
                 alt="Logo sekolah"
-                className="h-11 w-11 shrink-0 rounded-2xl bg-white/95 object-contain p-1"
+                className="h-11 w-11 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1"
               />
             ) : (
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-500 text-sm font-black">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black text-white">
                 {initials(nama)}
               </div>
             )}
             <div className="min-w-0">
               <p className="line-clamp-2 text-[14px] font-bold leading-tight tracking-tight">
-                {nama || 'Nama Sekolah'}
+                Sistem Informasi {nama || 'Nama Sekolah'}
               </p>
-              <p className="mt-1 text-[10px] font-semibold tracking-[.16em] text-slate-400">SI-SARPRAS</p>
+              <p className="mt-1 text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400">Sarpras · Inventaris · Kurasi Prestasi</p>
             </div>
           </div>
         </div>
 
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Pratinjau navbar</p>
+          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">Pratinjau tahun pelajaran</p>
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
             <p className="min-w-0 truncate text-[11px] font-medium uppercase tracking-wide text-slate-500">
-              {nama || 'Nama Sekolah'}
+              Tahun Pelajaran
             </p>
             <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 ring-1 ring-slate-200">
               {tahunMulai}/{tahunMulai + 1}

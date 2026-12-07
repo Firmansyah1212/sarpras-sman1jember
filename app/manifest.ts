@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Si-Sarpras SMAN 1 Jember",
-    short_name: "Si-Sarpras",
-    description: "Sistem Peminjaman Sarana dan Prasarana SMA Negeri 1 Jember",
+    name: "Sistem Informasi SMA Negeri 1 Jember",
+    short_name: "SI SMAN 1",
+    description: "Layanan peminjaman sarana prasarana, inventaris, dan kurasi prestasi SMA Negeri 1 Jember",
     start_url: "/",
     scope: "/",
     display: "standalone",

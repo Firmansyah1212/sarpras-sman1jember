@@ -22,10 +22,10 @@ export default async function HomePage() {
       <section className="relative isolate overflow-hidden rounded-[26px] bg-[#111d35] px-6 py-8 text-white shadow-xl shadow-slate-900/10 sm:px-8 sm:py-10">
         <div className="absolute -right-16 -top-28 -z-10 h-80 w-80 rounded-full border-[44px] border-blue-400/10" />
         <div className="absolute -bottom-36 right-1/4 -z-10 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-blue-200"><Activity size={12} /> Sistem informasi sarana sekolah</div>
-          <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-[40px]">Selamat datang di <span className="text-blue-300">Si-Sarpras.</span></h1>
-          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">Kelola pengajuan dan pantau penggunaan sarana prasarana {pengaturan.nama_sekolah} dengan lebih mudah, tertata, dan transparan.</p>
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-blue-400/10 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-blue-200"><Activity size={12} /> Layanan digital sekolah</div>
+          <h1 className="mt-5 text-3xl font-bold tracking-tight sm:text-[40px] sm:leading-[1.15]">Selamat datang di <span className="text-blue-300">Sistem Informasi {pengaturan.nama_sekolah}.</span></h1>
+          <p className="mt-3 max-w-xl text-sm leading-7 text-slate-300">Satu tempat untuk mengelola peminjaman sarana dan prasarana, inventaris barang, serta pengajuan kurasi prestasi siswa, dengan lebih mudah, tertata, dan transparan.</p>
         </div>
       </section>
 

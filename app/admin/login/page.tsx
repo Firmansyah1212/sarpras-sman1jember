@@ -90,11 +90,11 @@ export default function LoginAdmin() {
           />
 
           <h1 className="mt-4 text-xl font-bold text-gray-800 sm:text-2xl">
-            Sistem Peminjaman
+            Sistem Informasi
           </h1>
 
           <p className="text-sm font-semibold text-blue-600 sm:text-base">
-            Sarana & Prasarana
+            SMA Negeri 1 Jember
           </p>
 
           <p className="mt-1 text-xs text-gray-500 sm:text-sm">

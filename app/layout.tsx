@@ -3,9 +3,9 @@ import "./globals.css";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
-  title: "Sistem Peminjaman Sarpras SMAN 1 Jember",
-  description: "Sistem Peminjaman Sarana dan Prasarana",
-  applicationName: "Si-Sarpras",
+  title: "Sistem Informasi SMA Negeri 1 Jember",
+  description: "Layanan peminjaman sarana prasarana, inventaris, dan kurasi prestasi",
+  applicationName: "Sistem Informasi SMAN 1 Jember",
   icons: {
     icon: [
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Si-Sarpras",
+    title: "SI SMAN 1",
     statusBarStyle: "default",
   },
 };
