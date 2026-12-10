@@ -87,7 +87,7 @@ export default function CekJadwalTanggal({ today }: { today: string }) {
     <MotionConfig reducedMotion="user">
       <section
         aria-label="Cek jadwal per tanggal"
-        className="mt-4 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_rgba(16,24,40,.07)]"
+        className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_18px_50px_rgba(16,24,40,.07)]"
       >
         <div className="grid lg:grid-cols-[380px_1fr]">
           {/* ===== Kalender ===== */}
