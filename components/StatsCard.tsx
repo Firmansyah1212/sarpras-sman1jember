@@ -25,7 +25,7 @@ export default function StatsCard({ title, value, icon, theme = "blue" }: Props)
       <div className="relative flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-slate-500 sm:text-[13px]">{title}</p>
-          <p className={`mt-3 text-3xl font-bold tracking-tight sm:text-[34px] ${t.value}`}>{value}</p>
+          <p className={`mt-3 font-display text-3xl font-bold tracking-tight sm:text-[34px] ${t.value}`}>{value}</p>
           <p className={`mt-2 text-[10px] font-medium ${t.label}`}>Data pengajuan</p>
         </div>
         <div

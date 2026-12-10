@@ -68,7 +68,7 @@ export default function AdminAttention({ menunggu, ringkasan }: { menunggu: numb
                   <Icon size={17} />
                 </span>
                 <span className="min-w-0">
-                  <span className={`block text-xl font-semibold leading-none tabular-nums ${on ? t.num : "text-slate-400"}`}>
+                  <span className={`block font-display text-xl font-semibold leading-none tabular-nums ${on ? t.num : "text-slate-400"}`}>
                     {it.count}
                   </span>
                   <span className="mt-1 block text-[11px] leading-tight text-slate-500">{it.label}</span>

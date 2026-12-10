@@ -42,7 +42,7 @@ export default function BarangQrModal({ barang, onClose }: { barang: Barang; onC
         <div className="mb-4 flex items-start justify-between text-left">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-[#14213d]">{barang.nama}</h2>
-            <p className="mt-0.5 text-xs text-slate-500">{barang.kode || "Tanpa kode"}</p>
+            <p className={`mt-0.5 text-xs text-slate-500 ${barang.kode ? "font-mono" : ""}`}>{barang.kode || "Tanpa kode"}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Tutup" className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
             <X size={18} />

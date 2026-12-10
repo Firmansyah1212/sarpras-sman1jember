@@ -35,7 +35,7 @@ export default function StatStrip({
             <span className={`h-2 w-2 rounded-full ${s.dot}`} />
             {s.label}
           </p>
-          <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight text-slate-900">
+          <p className="mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight text-slate-900">
             {s.value.toLocaleString("id-ID")}
           </p>
           <p className="mt-1 text-xs text-slate-400">{s.note}</p>

@@ -164,7 +164,7 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
               </div>
             )}
             <div className="min-w-0">
-              <p className="line-clamp-2 text-[13px] font-bold leading-tight tracking-tight text-[#14213d] sm:truncate sm:text-[15px]">
+              <p className="line-clamp-2 font-display text-[13px] font-bold leading-tight tracking-tight text-[#14213d] sm:truncate sm:text-[15px]">
                 Sistem Informasi {pengaturan.nama_sekolah}
               </p>
               <p className="mt-0.5 hidden truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400 sm:block">
