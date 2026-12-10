@@ -60,12 +60,16 @@ export default function DashHero({
             Portal layanan sekolah
           </span>
 
-          <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
-            Sistem Informasi
-            <span className="block bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              {namaSekolah}
-            </span>
-          </h1>
+          
+
+<h1 className="mt-5 text-4xl font-semibold leading-[1.3] tracking-tight text-slate-900 sm:text-5xl overflow-visible">
+  Sistem Informasi
+  <span className="block overflow-visible bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text pb-2 text-transparent">
+    {namaSekolah}
+  </span>
+</h1>
+
+
 
           <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600">
             Ajukan peminjaman sarana dan prasarana, kirim prestasimu untuk dikurasi, dan lihat jadwal penggunaan ruangan
