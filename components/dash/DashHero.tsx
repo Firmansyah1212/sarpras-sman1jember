@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, FilePlus2, Trophy } from "lucide-react";
+import { ArrowRight, FilePlus2, Sparkles, Trophy } from "lucide-react";
 import type { JadwalItem, JadwalPenggunaanData } from "@/lib/jadwal";
 
 function StatusDot({ status }: { status: JadwalItem["status"] }) {
@@ -23,20 +23,24 @@ function StatusDot({ status }: { status: JadwalItem["status"] }) {
 
 export default function DashHero({
   namaSekolah,
-  tahunPelajaran,
   jadwal,
 }: {
   namaSekolah: string;
-  tahunPelajaran: string;
+  tahunPelajaran?: string; // tidak ditampilkan di hero: sudah ada di header
   jadwal: JadwalPenggunaanData;
 }) {
-  const hariIni = jadwal.hariIni.slice(0, 4);
+  const hariIni = jadwal.hariIni.slice(0, 3);
   const sisaHariIni = jadwal.hariIni.length - hariIni.length;
 
-  // tiga jadwal terdekat setelah hari ini, lengkap dengan label tanggalnya
-  const berikutnya = jadwal.mendatang
-    .flatMap((g) => g.items.map((item) => ({ item, label: g.label })))
-    .slice(0, 3);
+  // tiga jadwal terdekat setelah hari ini, dikelompokkan per tanggal (label tanggal tampil sekali)
+  const berikutnya: { tanggal: string; label: string; items: JadwalItem[] }[] = [];
+  let sisa = 3;
+  for (const g of jadwal.mendatang) {
+    if (sisa <= 0) break;
+    const items = g.items.slice(0, sisa);
+    berikutnya.push({ tanggal: g.tanggal, label: g.label, items });
+    sisa -= items.length;
+  }
 
   return (
     <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white">
@@ -52,8 +56,8 @@ export default function DashHero({
         {/* ===== Kiri: sapaan ===== */}
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm backdrop-blur">
-            <CalendarDays size={13} className="text-blue-600" />
-            Tahun Pelajaran {tahunPelajaran}
+            <Sparkles size={13} className="text-blue-600" />
+            Portal layanan sekolah
           </span>
 
           <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
@@ -108,7 +112,7 @@ export default function DashHero({
             <ul className="mt-3 divide-y divide-slate-100">
               {hariIni.map((item) => (
                 <li key={item.id} className={`flex items-center gap-3 py-3 ${item.status === "selesai" ? "opacity-50" : ""}`}>
-                  <p className="w-[92px] shrink-0 text-sm font-semibold tabular-nums text-slate-900">
+                  <p className="w-[118px] shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-slate-900">
                     {item.jam_mulai}
                     <span className="font-normal text-slate-400"> – {item.jam_selesai}</span>
                   </p>
@@ -128,16 +132,23 @@ export default function DashHero({
           {berikutnya.length > 0 && (
             <div className="mt-4 border-t border-slate-100 pt-4">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Berikutnya</p>
-              <ul className="mt-2 space-y-2">
-                {berikutnya.map(({ item, label }) => (
-                  <li key={item.id} className="flex items-baseline gap-2 text-sm">
-                    <span className="w-[104px] shrink-0 truncate text-xs font-semibold text-blue-600">{label}</span>
-                    <span className="min-w-0 flex-1 truncate text-slate-700">
-                      <span className="tabular-nums text-slate-400">{item.jam_mulai}</span> · {item.ruangan}
-                    </span>
-                  </li>
+              <div className="mt-3 space-y-3">
+                {berikutnya.map((g) => (
+                  <div key={g.tanggal}>
+                    <p className="text-xs font-semibold text-blue-600">{g.label}</p>
+                    <ul className="mt-1 space-y-1">
+                      {g.items.map((item) => (
+                        <li key={item.id} className="flex items-baseline gap-3 text-sm">
+                          <span className="w-[118px] shrink-0 whitespace-nowrap tabular-nums text-slate-400">
+                            {item.jam_mulai} – {item.jam_selesai}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate text-slate-700">{item.ruangan}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 ))}
-              </ul>
+              </div>
             </div>
           )}
 

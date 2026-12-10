@@ -1,15 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import "./globals.css";
-import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
-
-// Tiga huruf dengan peran berbeda (di-host sendiri oleh Next.js, tanpa permintaan ke Google saat pengunjung membuka situs):
+// Tiga huruf dengan peran berbeda. Dipasang lewat paket npm (@fontsource-variable), jadi berkas hurufnya
+// ikut tersimpan di proyek dan tidak perlu mengunduh apa pun dari Google saat build maupun saat dibuka.
 //  - Plus Jakarta Sans : judul dan angka besar
 //  - Inter             : isi, formulir, tabel
 //  - JetBrains Mono    : kode barang dan label QR
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
+import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
+import "./globals.css";
+import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 
 export const metadata: Metadata = {
   title: "Sistem Informasi SMA Negeri 1 Jember",
@@ -41,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="id">
       <body className="font-sans">
         {children}
         <ServiceWorkerRegister />
