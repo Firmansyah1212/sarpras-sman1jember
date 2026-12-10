@@ -11,6 +11,7 @@ import {
 
 import AdminStats from './admin/AdminStats';
 import AdminToolbar from './admin/AdminToolbar';
+import AdminTanggalSummary from './admin/AdminTanggalSummary';
 import AdminDesktopTable from './admin/AdminDesktopTable';
 import AdminMobileCards from './admin/AdminMobileCards';
 import DetailDialog from './admin/DetailDialog';
@@ -31,6 +32,18 @@ export default function AdminTable({
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [ruanganFilter, setRuanganFilter] = useState('');
+  const [tanggalFilter, setTanggalFilter] = useState('');
+
+  // Jumlah pengajuan (tidak termasuk yang ditolak) per tanggal, untuk titik penanda di kalender
+  const marks = useMemo(() => {
+    const m: Record<string, number> = {};
+    for (const item of data) {
+      if (item.status === 'ditolak') continue;
+      const d = String(item.tanggal).slice(0, 10);
+      m[d] = (m[d] ?? 0) + 1;
+    }
+    return m;
+  }, [data]);
 
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
@@ -75,10 +88,15 @@ export default function AdminTable({
         !ruanganFilter ||
         item.ruangan === ruanganFilter;
 
+      const cocokTanggal =
+        !tanggalFilter ||
+        String(item.tanggal).slice(0, 10) === tanggalFilter;
+
       return (
         cocokSearch &&
         cocokStatus &&
-        cocokRuangan
+        cocokRuangan &&
+        cocokTanggal
       );
 
     });
@@ -87,6 +105,7 @@ export default function AdminTable({
     search,
     statusFilter,
     ruanganFilter,
+    tanggalFilter,
   ]);
     const handleUpdate = async (
     e: React.FormEvent<HTMLFormElement>
@@ -125,8 +144,15 @@ export default function AdminTable({
         setStatus={setStatusFilter}
         ruangan={ruanganFilter}
         setRuangan={setRuanganFilter}
+        tanggal={tanggalFilter}
+        setTanggal={setTanggalFilter}
+        marks={marks}
         onRefresh={refresh}
       />
+
+      {tanggalFilter && (
+        <AdminTanggalSummary tanggal={tanggalFilter} data={data} />
+      )}
 
       <AdminDesktopTable
   data={filtered}
