@@ -20,26 +20,21 @@ export default async function AdminPage() {
   const data = await getSemuaPeminjaman();
 
   return (
-    <div className="space-y-6">
-      {/* Header: judul di kiri, tombol aksi di kanan (di HP tersusun atas-bawah) */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-7">
+      {/* Judul halaman ala "large title", tombol aksi di kanan */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[.18em] text-blue-600">
-            Admin
-          </p>
-          <h1 className="text-lg font-bold tracking-tight text-[#14213d]">
-            Panel Admin
-          </h1>
+          <p className="text-xs font-semibold text-blue-600">Admin</p>
+          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-900">Panel Admin</h1>
+          <p className="mt-1.5 text-sm text-slate-500">Kelola dan tinjau seluruh pengajuan peminjaman sarana dan prasarana.</p>
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <DownloadProposalButton />
-
           <LogoutButton />
         </div>
       </div>
 
-      {/* Statistik, cari & filter, dan tabel */}
       <AdminTable data={data} />
     </div>
   );

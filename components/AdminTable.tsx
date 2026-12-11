@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CheckCircle2, X, XCircle } from 'lucide-react';
 
 import {
   approvePeminjaman,
@@ -8,31 +9,55 @@ import {
   deletePeminjaman,
   updatePeminjaman,
 } from '@/lib/actions';
+import { PAGE_SIZE, clampPage, urutkan, type UrutPeminjaman } from '@/lib/paginate';
 
 import AdminStats from './admin/AdminStats';
 import AdminToolbar from './admin/AdminToolbar';
 import AdminTanggalSummary from './admin/AdminTanggalSummary';
 import AdminDesktopTable from './admin/AdminDesktopTable';
 import AdminMobileCards from './admin/AdminMobileCards';
+import Pagination from './admin/Pagination';
 import DetailDialog from './admin/DetailDialog';
+import EditDialog from './admin/EditDialog';
+import RejectDialog from './admin/RejectDialog';
+import ConfirmDialog from './admin/ConfirmDialog';
 
-export default function AdminTable({
-  data: initialData,
-}: {
-  data: any[];
-}) {
+type Dialog =
+  | { type: 'detail'; item: any }
+  | { type: 'edit'; item: any }
+  | { type: 'reject'; item: any }
+  | { type: 'delete'; item: any }
+  | null;
+
+type Notice = { type: 'success' | 'error'; text: string } | null;
+
+export default function AdminTable({ data: initialData }: { data: any[] }) {
   const [data, setData] = useState(initialData);
-
-  const [editing, setEditing] = useState<any>(null);
-  const [selected, setSelected] = useState<any>(null);
-  const [deleteItem, setDeleteItem] = useState<any>(null);
-  const [rejectItem, setRejectItem] = useState<any>(null);
-  const [rejectReason, setRejectReason] = useState("");
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [notice, setNotice] = useState<Notice>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [ruanganFilter, setRuanganFilter] = useState('');
   const [tanggalFilter, setTanggalFilter] = useState('');
+  const [urut, setUrut] = useState<UrutPeminjaman>('prioritas');
+  const [page, setPage] = useState(1);
+
+  const tabelRef = useRef<HTMLElement>(null);
+
+  // Pemberitahuan hilang sendiri
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 4500);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  // Kembali ke halaman 1 setiap filter atau urutan berubah
+  useEffect(() => {
+    setPage(1);
+  }, [search, statusFilter, ruanganFilter, tanggalFilter, urut]);
 
   // Jumlah pengajuan (tidak termasuk yang ditolak) per tanggal, untuk titik penanda di kalender
   const marks = useMemo(() => {
@@ -45,96 +70,96 @@ export default function AdminTable({
     return m;
   }, [data]);
 
-  const [loadingId, setLoadingId] = useState<string | null>(null);
+  const counts = useMemo(
+    () => ({
+      semua: data.length,
+      menunggu: data.filter((i) => i.status === 'menunggu').length,
+      disetujui: data.filter((i) => i.status === 'disetujui').length,
+      ditolak: data.filter((i) => i.status === 'ditolak').length,
+    }),
+    [data]
+  );
 
-  const [error, setError] = useState('');
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const hasil = data.filter((item) => {
+      const cocokSearch =
+        !q ||
+        String(item.nama ?? '').toLowerCase().includes(q) ||
+        String(item.kelas ?? '').toLowerCase().includes(q);
+      const cocokStatus = !statusFilter || item.status === statusFilter;
+      const cocokRuangan = !ruanganFilter || item.ruangan === ruanganFilter;
+      const cocokTanggal = !tanggalFilter || String(item.tanggal).slice(0, 10) === tanggalFilter;
+      return cocokSearch && cocokStatus && cocokRuangan && cocokTanggal;
+    });
+    return urutkan(hasil, urut);
+  }, [data, search, statusFilter, ruanganFilter, tanggalFilter, urut]);
+
+  const current = clampPage(page, filtered.length, PAGE_SIZE);
+  const pageData = useMemo(
+    () => filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE),
+    [filtered, current]
+  );
+
+  const goPage = (p: number) => {
+    setPage(p);
+    tabelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const refresh = async () => {
     const { getSemuaPeminjaman } = await import('@/lib/actions');
-    const fresh = await getSemuaPeminjaman();
-    setData(fresh);
+    setData(await getSemuaPeminjaman());
   };
 
-  const total = data.length;
-
-  const menunggu = data.filter(
-    (i) => i.status === 'menunggu'
-  ).length;
-
-  const disetujui = data.filter(
-    (i) => i.status === 'disetujui'
-  ).length;
-
-  const ditolak = data.filter(
-    (i) => i.status === 'ditolak'
-  ).length;
-
-  const filtered = useMemo(() => {
-    return data.filter((item) => {
-
-      const cocokSearch =
-        item.nama
-          .toLowerCase()
-          .includes(search.toLowerCase()) ||
-        item.kelas
-          .toLowerCase()
-          .includes(search.toLowerCase());
-
-      const cocokStatus =
-        !statusFilter ||
-        item.status === statusFilter;
-
-      const cocokRuangan =
-        !ruanganFilter ||
-        item.ruangan === ruanganFilter;
-
-      const cocokTanggal =
-        !tanggalFilter ||
-        String(item.tanggal).slice(0, 10) === tanggalFilter;
-
-      return (
-        cocokSearch &&
-        cocokStatus &&
-        cocokRuangan &&
-        cocokTanggal
-      );
-
-    });
-  }, [
-    data,
-    search,
-    statusFilter,
-    ruanganFilter,
-    tanggalFilter,
-  ]);
-    const handleUpdate = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
-
-    if (!editing) return;
-
-    setError('');
-
-    const form = new FormData(e.currentTarget);
-
+  const manualRefresh = async () => {
+    setRefreshing(true);
     try {
-      await updatePeminjaman(editing.id, form);
-      setEditing(null);
       await refresh();
-    } catch (err: any) {
-      setError(err.message);
+      setNotice({ type: 'success', text: 'Data diperbarui.' });
+    } catch (e) {
+      setNotice({ type: 'error', text: e instanceof Error ? e.message : 'Gagal memuat data.' });
+    } finally {
+      setRefreshing(false);
     }
   };
 
-  return (
-    <div className="space-y-6">
+  const approve = async (id: string) => {
+    setLoadingId(id);
+    try {
+      await approvePeminjaman(id);
+      await refresh();
+      setNotice({ type: 'success', text: 'Peminjaman disetujui.' });
+    } catch (e) {
+      setNotice({ type: 'error', text: e instanceof Error ? e.message : 'Gagal menyetujui peminjaman.' });
+    } finally {
+      setLoadingId(null);
+    }
+  };
 
+  const findItem = (id: string) => data.find((i) => i.id === id);
+
+  const rowProps = {
+    loadingId,
+    onApprove: approve,
+    onReject: (id: string) => {
+      const item = findItem(id);
+      if (item) setDialog({ type: 'reject', item });
+    },
+    onEdit: (item: any) => setDialog({ type: 'edit', item }),
+    onDelete: (id: string) => {
+      const item = findItem(id);
+      if (item) setDialog({ type: 'delete', item });
+    },
+    onDetail: (item: any) => setDialog({ type: 'detail', item }),
+  };
+
+  return (
+    <div className="space-y-5">
       <AdminStats
-        total={total}
-        menunggu={menunggu}
-        disetujui={disetujui}
-        ditolak={ditolak}
+        total={counts.semua}
+        menunggu={counts.menunggu}
+        disetujui={counts.disetujui}
+        ditolak={counts.ditolak}
       />
 
       <AdminToolbar
@@ -146,353 +171,109 @@ export default function AdminTable({
         setRuangan={setRuanganFilter}
         tanggal={tanggalFilter}
         setTanggal={setTanggalFilter}
+        urut={urut}
+        setUrut={setUrut}
         marks={marks}
-        onRefresh={refresh}
+        counts={counts}
+        refreshing={refreshing}
+        onRefresh={manualRefresh}
       />
 
-      {tanggalFilter && (
-        <AdminTanggalSummary tanggal={tanggalFilter} data={data} />
-      )}
+      {tanggalFilter && <AdminTanggalSummary tanggal={tanggalFilter} data={data} />}
 
-      <AdminDesktopTable
-  data={filtered}
-  onApprove={async (id) => {
-    setLoadingId(id);
-    await approvePeminjaman(id);
-    await refresh();
-    setLoadingId(null);
-  }}
-  onReject={(id) => {
-  const item = filtered.find((i) => i.id === id);
-  if (item) {
-    setRejectItem(item);
-    setRejectReason("");
-  }
-}}
-  onEdit={(item) => setEditing(item)}
-  onDelete={(id) => {
-    const item = filtered.find((i) => i.id === id);
-    if (item) setDeleteItem(item);
-  }}
-  onDetail={(item) => setSelected(item)}
-/>
-
-<AdminMobileCards
-  data={filtered}
-  onApprove={async (id) => {
-    setLoadingId(id);
-    await approvePeminjaman(id);
-    await refresh();
-    setLoadingId(null);
-  }}
-  onReject={(id) => {
-  const item = filtered.find((i) => i.id === id);
-  if (item) {
-    setRejectItem(item);
-    setRejectReason("");
-  }
-}}
-  onEdit={(item) => setEditing(item)}
-  onDelete={(id) => {
-    const item = filtered.find((i) => i.id === id);
-    if (item) setDeleteItem(item);
-  }}
-  onDetail={(item) => setSelected(item)}
-/>
-
-      {editing && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-    <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
-
-      <h2 className="mb-5 text-xl font-bold">
-        Edit Peminjaman
-      </h2>
-
-      <form onSubmit={handleUpdate} className="space-y-4">
-
-        {error && (
-          <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-            {error}
-          </p>
-        )}
-
-        <div>
-          <label className="mb-1 block text-sm font-medium">Nama Peminjam</label>
-          <input
-            name="nama"
-            defaultValue={editing.nama ?? ""}
-            required
-            className="w-full rounded-xl border px-4 py-2"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-sm font-medium">Asal Pemohon</label>
-          <input
-            name="asal_pemohon"
-            defaultValue={editing.kelas ?? ""}
-            required
-            placeholder="Contoh: Guru, OSIS, Siswa Kelas X.1"
-            className="w-full rounded-xl border px-4 py-2"
-          />
-        </div>
-
-        <div>
-          <label className="mb-1 block text-sm font-medium">Ruangan / Tempat Dipinjam</label>
-          <select
-            name="ruangan"
-            defaultValue={editing.ruangan ?? ""}
-            required
-            className="w-full rounded-xl border px-4 py-2"
-          >
-            <option value="">Pilih tempat</option>
-
-            <optgroup label="Fasilitas">
-              <option>Aula Pratama</option>
-              <option>Aula Madya</option>
-              <option>Aula Jarkasi</option>
-              <option>Lab Komputer 1</option>
-              <option>Lab Komputer 2</option>
-              <option>Lab Komputer 3</option>
-              <option>Lapangan</option>
-              <option>Ruang Rapat</option>
-            </optgroup>
-
-            <optgroup label="Kelas X">
-              {Array.from({ length: 11 }, (_, i) => (
-                <option key={i + 1}>X.{i + 1}</option>
-              ))}
-            </optgroup>
-
-            <optgroup label="Kelas XI dan XII">
-              <option>XI Humaniora</option>
-              <option>XII Humaniora</option>
-              <option>XI Kesehatan 1</option>
-              <option>XI Kesehatan 2</option>
-              <option>XI Kesehatan 3</option>
-              <option>XII Kesehatan 1</option>
-              <option>XII Kesehatan 2</option>
-              <option>XII Kesehatan 3</option>
-              <option>XI Teknik 1</option>
-              <option>XI Teknik 2</option>
-              <option>XII Teknik 1</option>
-              <option>XII Teknik 2</option>
-              <option>XII Teknik 3</option>
-              <option>XI IPA 1</option>
-              <option>XI IPA 2</option>
-              <option>XI IPA 3</option>
-              <option>XII IPA 1</option>
-              <option>XII IPA 2</option>
-              <option>XI IPS 1</option>
-              <option>XI IPS 2</option>
-              <option>XII IPS 1</option>
-              <option>XII IPS 2</option>
-            </optgroup>
-          </select>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-sm font-medium">Tanggal</label>
-          <input
-            type="date"
-            name="tanggal"
-            defaultValue={editing.tanggal ?? ""}
-            required
-            className="w-full rounded-xl border px-4 py-2"
-          />
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="mb-1 block text-sm font-medium">Jam Mulai</label>
-            <input
-              type="time"
-              name="jam_mulai"
-              defaultValue={editing.jam_mulai?.slice(0, 5) ?? ""}
-              required
-              className="w-full rounded-xl border px-4 py-2"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium">Jam Selesai</label>
-            <input
-              type="time"
-              name="jam_selesai"
-              defaultValue={editing.jam_selesai?.slice(0, 5) ?? ""}
-              required
-              className="w-full rounded-xl border px-4 py-2"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="mb-1 block text-sm font-medium">Keperluan</label>
-          <textarea
-            name="keperluan"
-            defaultValue={editing.keperluan ?? ""}
-            rows={4}
-            required
-            className="w-full rounded-xl border px-4 py-2"
-          />
-        </div>
-
-        <input
-          type="hidden"
-          name="file_url"
-          value={editing.file_url ?? ""}
-          readOnly
-        />
-
-        <div className="flex justify-end gap-3 pt-2">
-          <button
-            type="button"
-            onClick={() => {
-              setEditing(null);
-              setError("");
-            }}
-            className="rounded-xl border px-5 py-2"
-          >
-            Batal
-          </button>
-
-          <button
-            type="submit"
-            className="rounded-xl bg-blue-600 px-5 py-2 text-white hover:bg-blue-700"
-          >
-            Simpan Perubahan
-          </button>
-        </div>
-
-      </form>
-    </div>
-  </div>
-)}
-
-            {deleteItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-
-            <h2 className="text-xl font-bold">
-              Hapus Data
-            </h2>
-
-            <p className="mt-3 text-slate-600">
-              Yakin ingin menghapus
-              <br />
-              <b>{deleteItem.nama}</b> ?
-            </p>
-
-            <div className="mt-6 flex justify-end gap-3">
-
-              <button
-                onClick={() => setDeleteItem(null)}
-                className="rounded-xl border px-5 py-2"
-              >
-                Batal
-              </button>
-
-              <button
-                onClick={async () => {
-                  setLoadingId(deleteItem.id);
-
-                  await deletePeminjaman(deleteItem.id);
-
-                  await refresh();
-
-                  setLoadingId(null);
-
-                  setDeleteItem(null);
-                }}
-                className="rounded-xl bg-red-600 px-5 py-2 text-white"
-              >
-                Hapus
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-      )}
-{rejectItem && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-
-    <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-
-      <h2 className="text-xl font-bold">
-        Tolak Peminjaman
-      </h2>
-
-      <p className="mt-2 text-slate-500">
-        Berikan alasan penolakan untuk
-        <br />
-        <b>{rejectItem.nama}</b>
-      </p>
-
-      <textarea
-        value={rejectReason}
-        onChange={(e) => setRejectReason(e.target.value)}
-        rows={5}
-        placeholder="Masukkan alasan penolakan..."
-        className="mt-5 w-full rounded-xl border p-3"
-      />
-
-      <div className="mt-6 flex justify-end gap-3">
-
-        <button
-          onClick={() => {
-            setRejectItem(null);
-            setRejectReason("");
-          }}
-          className="rounded-xl border px-5 py-2"
+      {notice && (
+        <div
+          role="status"
+          className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm ${
+            notice.type === 'success'
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+              : 'border-rose-200 bg-rose-50 text-rose-700'
+          }`}
         >
-          Batal
-        </button>
+          {notice.type === 'success' ? <CheckCircle2 size={17} /> : <XCircle size={17} />}
+          <span className="flex-1">{notice.text}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Tutup" className="opacity-60 hover:opacity-100">
+            <X size={15} />
+          </button>
+        </div>
+      )}
 
-        <button
-          onClick={async () => {
+      <section
+        ref={tabelRef}
+        className="scroll-mt-28 overflow-hidden rounded-[20px] border border-slate-200/70 bg-white shadow-sm"
+      >
+        <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-6">
+          <div>
+            <h2 className="text-base font-semibold tracking-tight text-slate-900">Data peminjaman</h2>
+            <p className="mt-0.5 text-xs text-slate-500">Klik baris untuk melihat detail pengajuan.</p>
+          </div>
+          <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium tabular-nums text-slate-600">
+            {filtered.length.toLocaleString('id-ID')} data
+          </span>
+        </div>
 
-            if (!rejectReason.trim()) {
-              alert("Alasan penolakan wajib diisi.");
-              return;
-            }
+        <AdminDesktopTable data={pageData} {...rowProps} />
+        <AdminMobileCards data={pageData} {...rowProps} />
 
-            setLoadingId(rejectItem.id);
+        <div className="border-t border-slate-100">
+          <Pagination page={current} total={filtered.length} pageSize={PAGE_SIZE} onPage={goPage} />
+        </div>
+      </section>
 
-            await rejectPeminjaman(
-              rejectItem.id,
-              rejectReason
-            );
+      {dialog?.type === 'detail' && (
+        <DetailDialog open data={dialog.item} onClose={() => setDialog(null)} />
+      )}
 
+      {dialog?.type === 'edit' && (
+        <EditDialog
+          item={dialog.item}
+          onClose={() => setDialog(null)}
+          onSave={async (form) => {
+            await updatePeminjaman(dialog.item.id, form);
             await refresh();
-
-            setLoadingId(null);
-
-            setRejectItem(null);
-
-            setRejectReason("");
-
+            setDialog(null);
+            setNotice({ type: 'success', text: 'Perubahan tersimpan.' });
           }}
-          className="rounded-xl bg-red-600 px-5 py-2 text-white"
-        >
-          Tolak
-        </button>
+        />
+      )}
 
-      </div>
+      {dialog?.type === 'reject' && (
+        <RejectDialog
+          nama={dialog.item.nama}
+          onClose={() => setDialog(null)}
+          onConfirm={async (alasan) => {
+            await rejectPeminjaman(dialog.item.id, alasan);
+            await refresh();
+            setDialog(null);
+            setNotice({ type: 'success', text: 'Peminjaman ditolak.' });
+          }}
+        />
+      )}
 
-    </div>
-
-  </div>
-)}
-      <DetailDialog
-        open={selected !== null}
-        data={selected}
-        onClose={() => setSelected(null)}
-        
-      />
-
+      {dialog?.type === 'delete' && (
+        <ConfirmDialog
+          title="Hapus data peminjaman?"
+          confirmLabel="Hapus"
+          message={
+            <>
+              Data atas nama <b className="text-slate-900">{dialog.item.nama}</b> akan dihapus permanen dan tidak bisa
+              dikembalikan.
+            </>
+          }
+          onClose={() => setDialog(null)}
+          onConfirm={async () => {
+            try {
+              await deletePeminjaman(dialog.item.id);
+              await refresh();
+              setNotice({ type: 'success', text: 'Data dihapus.' });
+            } catch (e) {
+              setNotice({ type: 'error', text: e instanceof Error ? e.message : 'Gagal menghapus data.' });
+            } finally {
+              setDialog(null);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
