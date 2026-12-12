@@ -31,7 +31,7 @@ function Baris({ b, nowMenit }: { b: BarisLobi; nowMenit: number }) {
 
   return (
     <div
-      className={`relative flex h-[112px] items-center gap-8 overflow-hidden rounded-[28px] border px-9 ${
+      className={`relative flex h-[108px] shrink-0 items-center gap-8 overflow-hidden rounded-[28px] border px-9 ${
         b.status === "berlangsung"
           ? "border-emerald-400/40 bg-emerald-400/[.07] shadow-[0_0_70px_rgba(52,211,153,.14)]"
           : b.status === "akan"
@@ -218,7 +218,7 @@ export default function LobiDisplay({ initial }: { initial: DataLobi }) {
     const out: { tanggal: string; label: string; items: typeof data.jadwal.mendatang[number]["items"] }[] = [];
     let sisa = 5;
     for (const g of data.jadwal.mendatang) {
-      if (sisa <= 0) break;
+      if (sisa <= 0 || out.length >= 3) break;
       out.push({ tanggal: g.tanggal, label: g.label, items: g.items.slice(0, sisa) });
       sisa -= Math.min(sisa, g.items.length);
     }
@@ -237,9 +237,9 @@ export default function LobiDisplay({ initial }: { initial: DataLobi }) {
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_85%_-10%,rgba(37,99,235,.28),transparent),radial-gradient(ellipse_60%_55%_at_0%_105%,rgba(99,102,241,.20),transparent)]" />
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,.025)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.025)_1px,transparent_1px)] bg-[size:64px_64px]" />
 
-        <div className="relative flex h-full flex-col px-16 pb-8 pt-10">
+        <div className="relative flex h-full flex-col px-16 pb-6 pt-8">
           {/* ===== Kepala ===== */}
-          <header className="flex h-[112px] items-center justify-between">
+          <header className="flex h-[120px] shrink-0 items-center justify-between">
             <div className="flex items-center gap-6">
               {data.logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -260,10 +260,10 @@ export default function LobiDisplay({ initial }: { initial: DataLobi }) {
           </header>
 
           {/* ===== Isi ===== */}
-          <main className="mt-8 grid flex-1 grid-cols-[1fr_600px] gap-10">
+          <main className="mt-6 grid min-h-0 flex-1 grid-cols-[1fr_600px] grid-rows-[minmax(0,1fr)] gap-10">
             {/* Kiri: jadwal hari ini */}
             <section className="flex min-h-0 flex-col">
-              <div className="mb-5 flex h-[52px] items-center justify-between">
+              <div className="mb-4 flex h-[52px] shrink-0 items-center justify-between">
                 <h2 className="font-display text-[34px] font-semibold">Hari ini</h2>
                 <div className="flex items-center gap-4 text-[19px] font-medium">
                   <span className="text-emerald-300">{jumlah.berlangsung} berlangsung</span>
@@ -294,7 +294,7 @@ export default function LobiDisplay({ initial }: { initial: DataLobi }) {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.35, ease: "easeOut" }}
-                      className="absolute inset-0 flex flex-col gap-4"
+                      className="absolute inset-0 flex flex-col gap-3"
                     >
                       {(halaman[idx] ?? []).map((b) => (
                         <Baris key={b.id} b={b} nowMenit={wib.menit} />
@@ -306,34 +306,34 @@ export default function LobiDisplay({ initial }: { initial: DataLobi }) {
             </section>
 
             {/* Kanan: ringkasan */}
-            <aside className="flex min-h-0 flex-col gap-6">
-              <div className="rounded-[32px] border border-white/10 bg-white/[.04] p-8">
+            <aside className="flex min-h-0 flex-col gap-5">
+              <div className="shrink-0 rounded-[32px] border border-white/10 bg-white/[.04] p-6">
                 <p className="text-[18px] font-semibold uppercase tracking-[.2em] text-emerald-300">Sedang digunakan</p>
-                <div className="mt-3 flex items-end gap-5">
-                  <span className="font-display text-[96px] font-semibold leading-none tabular-nums">{aktif.length}</span>
-                  <span className="pb-3 text-[26px] text-slate-300">ruangan</span>
+                <div className="mt-2 flex items-end gap-4">
+                  <span className="font-display text-[72px] font-semibold leading-none tabular-nums">{aktif.length}</span>
+                  <span className="pb-1.5 text-[24px] text-slate-300">ruangan</span>
                 </div>
-                <div className="mt-4 flex min-h-[44px] flex-wrap gap-3">
+                <div className="mt-3 flex min-h-[40px] flex-wrap gap-2.5">
                   {aktif.slice(0, 4).map((r) => (
-                    <span key={r} className="rounded-xl bg-emerald-400/10 px-4 py-2 text-[20px] font-medium text-emerald-200 ring-1 ring-inset ring-emerald-300/20">{r}</span>
+                    <span key={r} className="rounded-xl bg-emerald-400/10 px-4 py-1 text-[19px] font-medium text-emerald-200 ring-1 ring-inset ring-emerald-300/20">{r}</span>
                   ))}
-                  {aktif.length > 4 && <span className="py-2 text-[20px] text-slate-400">+{aktif.length - 4} lainnya</span>}
-                  {aktif.length === 0 && <span className="py-2 text-[20px] text-slate-500">Tidak ada yang sedang digunakan</span>}
+                  {aktif.length > 4 && <span className="py-1 text-[19px] text-slate-400">+{aktif.length - 4} lainnya</span>}
+                  {aktif.length === 0 && <span className="py-1 text-[19px] text-slate-500">Tidak ada yang sedang digunakan</span>}
                 </div>
               </div>
 
-              <div className="flex-1 overflow-hidden rounded-[32px] border border-white/10 bg-white/[.04] p-8">
+              <div className="relative min-h-0 flex-1 overflow-hidden rounded-[32px] border border-white/10 bg-white/[.04] p-6">
                 <p className="text-[18px] font-semibold uppercase tracking-[.2em] text-blue-300">Jadwal mendatang</p>
                 {mendatang.length === 0 ? (
-                  <p className="mt-6 text-[22px] text-slate-500">Belum ada jadwal mendatang.</p>
+                  <p className="mt-4 text-[22px] text-slate-500">Belum ada jadwal mendatang.</p>
                 ) : (
-                  <div className="mt-5 space-y-5">
+                  <div className="mt-4 space-y-3">
                     {mendatang.map((g) => (
                       <div key={g.tanggal}>
-                        <p className="text-[21px] font-semibold text-blue-200">{g.label}</p>
-                        <ul className="mt-2 space-y-2">
+                        <p className="text-[21px] font-semibold leading-[1.25] text-blue-200">{g.label}</p>
+                        <ul className="mt-1.5 space-y-1.5">
                           {g.items.map((it) => (
-                            <li key={it.id} className="flex items-baseline gap-4 text-[22px]">
+                            <li key={it.id} className="flex items-baseline gap-4 text-[22px] leading-[1.25]">
                               <span className="w-[170px] shrink-0 tabular-nums text-slate-400">{it.jam_mulai} – {it.jam_selesai}</span>
                               <span className="truncate text-white">{it.ruangan}</span>
                             </li>
@@ -343,22 +343,23 @@ export default function LobiDisplay({ initial }: { initial: DataLobi }) {
                     ))}
                   </div>
                 )}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#0a1124] to-transparent" />
               </div>
 
-              <div className="flex items-center gap-7 rounded-[32px] border border-white/10 bg-white/[.04] p-6">
-                <div className="shrink-0 rounded-2xl bg-white p-3">
-                  {base ? <QRCodeSVG value={`${base}/pinjam`} size={150} level="M" marginSize={0} fgColor="#0b1426" bgColor="#ffffff" /> : <div className="h-[150px] w-[150px]" />}
+              <div className="flex shrink-0 items-center gap-6 rounded-[32px] border border-white/10 bg-white/[.04] p-5">
+                <div className="shrink-0 rounded-2xl bg-white p-2.5">
+                  {base ? <QRCodeSVG value={`${base}/pinjam`} size={132} level="M" marginSize={0} fgColor="#0b1426" bgColor="#ffffff" /> : <div className="h-[132px] w-[132px]" />}
                 </div>
                 <div className="min-w-0">
-                  <p className="font-display text-[28px] font-semibold leading-tight">Ingin meminjam ruangan?</p>
-                  <p className="mt-2 text-[19px] leading-snug text-slate-400">Pindai QR untuk mengajukan peminjaman dari HP kamu.</p>
+                  <p className="font-display text-[26px] font-semibold leading-tight">Ingin meminjam ruangan?</p>
+                  <p className="mt-1.5 text-[19px] leading-snug text-slate-400">Pindai QR untuk mengajukan peminjaman dari HP kamu.</p>
                 </div>
               </div>
             </aside>
           </main>
 
           {/* ===== Kaki ===== */}
-          <footer className="mt-6 flex h-[40px] items-center justify-between text-[18px] text-slate-500">
+          <footer className="mt-5 flex h-[36px] shrink-0 items-center justify-between text-[18px] text-slate-500">
             <span className="flex items-center gap-3">
               {online ? (
                 <>
