@@ -64,3 +64,25 @@ export function relativeLabel(ymd: string, today: string): string {
   if (d === -1) return 'Kemarin';
   return d > 0 ? `${d} hari lagi` : `${-d} hari lalu`;
 }
+
+// ---- Waktu sekarang menurut WIB, dari penanda waktu (ms). Dipakai layar lobi. ----
+const fmtTanggalWib = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' });
+const fmtJamWib = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Jakarta',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+});
+
+export function wibSekarang(ms: number) {
+  const d = new Date(ms);
+  const jam = fmtJamWib.format(d); // "HH:MM:SS"
+  const [h, m, s] = jam.split(':').map(Number);
+  return {
+    today: fmtTanggalWib.format(d), // "YYYY-MM-DD"
+    jam, // "HH:MM:SS"
+    hhmm: jam.slice(0, 5),
+    menit: h * 60 + m + s / 60, // menit sejak tengah malam (pecahan)
+  };
+}
