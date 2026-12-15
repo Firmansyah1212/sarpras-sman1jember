@@ -1,5 +1,6 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import { supabaseAdmin } from './supabase/admin';
+import { todayWIB } from './jadwal';
 import {
   awalAkhirBulan,
   hhmm,
@@ -351,4 +352,58 @@ export async function getDataSurat(panggilanId: string): Promise<DataSurat | nul
     siswa: siswa as SiswaBk,
     keterlambatan: (k ?? []).map((r: any) => ({ ...r, jam_datang: hhmm(r.jam_datang) })),
   };
+}
+
+// ------------------------------------------------------------
+// Ringkasan angka untuk halaman input
+// ------------------------------------------------------------
+export interface RingkasanBk {
+  semester: string;
+  hariIni: number;
+  bulanIni: number;
+  semesterIni: number;
+  perluPanggilan: number; // siswa dengan panggilan jatuh tempo yang belum dijadwalkan
+  tindakLanjut: number; // siswa dengan lebih dari 9x terlambat
+}
+
+export async function getRingkasanBk(): Promise<Hasil<RingkasanBk>> {
+  noStore();
+  try {
+    const hariIni = todayWIB();
+    const semester = semesterDari(hariIni);
+    const bulan = hariIni.slice(0, 7);
+
+    const rows = await ambilSemua<{ siswa_id: string; tanggal: string }>((a, b) =>
+      supabaseAdmin.from('bk_keterlambatan').select('siswa_id, tanggal').eq('semester', semester).order('id').range(a, b)
+    );
+    const panggilan = await ambilSemua<{ siswa_id: string; tahap: number }>((a, b) =>
+      supabaseAdmin.from('bk_panggilan').select('siswa_id, tahap').eq('semester', semester).order('id').range(a, b)
+    );
+
+    const jumlah = new Map<string, number>();
+    let nHari = 0;
+    let nBulan = 0;
+    for (const r of rows) {
+      jumlah.set(r.siswa_id, (jumlah.get(r.siswa_id) ?? 0) + 1);
+      if (r.tanggal === hariIni) nHari++;
+      if (r.tanggal.startsWith(bulan)) nBulan++;
+    }
+    const tahap = new Map<string, number[]>();
+    for (const p of panggilan) tahap.set(p.siswa_id, [...(tahap.get(p.siswa_id) ?? []), p.tahap]);
+
+    let perluPanggilan = 0;
+    let tindakLanjut = 0;
+    for (const [id, n] of jumlah) {
+      const s = hitungStatus(n, tahap.get(id) ?? []);
+      if (s.tahapBelumDipanggil.length > 0) perluPanggilan++;
+      if (s.tindakLanjut) tindakLanjut++;
+    }
+
+    return {
+      data: { semester, hariIni: nHari, bulanIni: nBulan, semesterIni: rows.length, perluPanggilan, tindakLanjut },
+      error: null,
+    };
+  } catch (e) {
+    return galat(e);
+  }
 }
