@@ -13,6 +13,7 @@ import {
   Boxes,
   ClipboardCheck,
   Trophy,
+  Clock3,
   ChevronDown,
   Menu,
   X,
@@ -31,6 +32,7 @@ const menus = [
 const adminMenus = [
   { title: "Inventaris", href: "/admin/inventaris", icon: Boxes },
   { title: "Data Kurasi", href: "/admin/kurasi", icon: ClipboardCheck },
+  { title: "BK Keterlambatan", href: "/admin/bk", icon: Clock3 },
   { title: "Pengaturan Sekolah", href: "/admin/pengaturan", icon: Settings },
 ];
 

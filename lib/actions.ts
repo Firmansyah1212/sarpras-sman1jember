@@ -2,7 +2,18 @@
 'use server';
 
 import { supabaseAdmin } from './supabase/admin';
+import { createClient } from './supabase/server';
 import { revalidatePath } from 'next/cache';
+
+// Server action bisa dipanggil langsung dari luar halaman admin, jadi setiap aksi
+// yang mengubah data peminjaman wajib memeriksa sesi login admin di server.
+async function requireAdmin() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error('Sesi admin berakhir. Silakan login kembali.');
+}
 
 // Tanggal hari ini menurut WIB (YYYY-MM-DD). Server Vercel memakai UTC, sehingga
 // new Date().toISOString() salah hari antara pukul 00.00 sampai 07.00 WIB.
@@ -287,6 +298,8 @@ export async function getSemuaPeminjaman(
 // ==========================================
 
 export async function approvePeminjaman(id: string) {
+  await requireAdmin();
+
   const { error } = await supabaseAdmin
     .from('peminjaman')
     .update({ status: 'disetujui' })
@@ -307,6 +320,8 @@ export async function rejectPeminjaman(
   id: string,
   alasan: string
 ) {
+  await requireAdmin();
+
   const { error } = await supabaseAdmin
     .from('peminjaman')
     .update({
@@ -327,6 +342,8 @@ export async function rejectPeminjaman(
 // ==========================================
 
 export async function deletePeminjaman(id: string) {
+  await requireAdmin();
+
   const { error } = await supabaseAdmin
     .from('peminjaman')
     .delete()
@@ -347,6 +364,8 @@ export async function updatePeminjaman(
   id: string,
   formData: FormData
 ) {
+  await requireAdmin();
+
   const nama = (formData.get('nama') as string)?.trim();
   const asalPemohon = (formData.get('asal_pemohon') as string)?.trim();
   const ruangan = (formData.get('ruangan') as string)?.trim();
