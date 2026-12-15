@@ -1,17 +1,15 @@
 import { unstable_noStore as noStore } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { createClient } from './supabase/server';
 import { supabaseAdmin } from './supabase/admin';
+import { getPeran } from './admin-auth';
 import type { Barang, JenisTransaksi, Transaksi } from './inventaris-config';
 
-// Halaman inventaris khusus admin: wajib login
+// Halaman inventaris dan kurasi khusus admin: wajib login. Akun BK dialihkan ke panel BK.
 export async function requireAdminPage(next?: string) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, peran } = await getPeran();
 
   if (!user) redirect(next ? `/admin/login?next=${encodeURIComponent(next)}` : '/admin/login');
+  if (peran === 'bk') redirect('/admin/bk');
   return user;
 }
 

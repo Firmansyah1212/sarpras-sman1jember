@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Settings } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import { getPeran } from "@/lib/admin-auth";
 import { getPengaturan } from "@/lib/pengaturan";
 import PengaturanForm from "@/components/admin/PengaturanForm";
 
@@ -8,13 +8,15 @@ export const dynamic = "force-dynamic";
 
 export default async function PengaturanPage() {
   // Khusus admin: wajib login
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, peran } = await getPeran();
 
   if (!user) {
     redirect("/admin/login");
+  }
+
+  // Akun BK hanya boleh memakai panel BK
+  if (peran === "bk") {
+    redirect("/admin/bk");
   }
 
   const pengaturan = await getPengaturan();

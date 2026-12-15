@@ -32,9 +32,11 @@ const menus = [
 const adminMenus = [
   { title: "Inventaris", href: "/admin/inventaris", icon: Boxes },
   { title: "Data Kurasi", href: "/admin/kurasi", icon: ClipboardCheck },
-  { title: "BK Keterlambatan", href: "/admin/bk", icon: Clock3 },
   { title: "Pengaturan Sekolah", href: "/admin/pengaturan", icon: Settings },
 ];
+
+// Akun BK hanya melihat menu ini
+const bkMenus = [{ title: "Panel BK", href: "/admin/bk", icon: Clock3 }];
 
 // Gerakan pegas untuk pil abu-abu yang mengikuti kursor
 const spring = { type: "spring", stiffness: 520, damping: 38, mass: 0.8 } as const;
@@ -56,9 +58,10 @@ function initials(nama: string) {
 interface Props {
   pengaturan: Pengaturan;
   isAdmin: boolean;
+  isBk?: boolean;
 }
 
-export default function Navbar({ pengaturan, isAdmin }: Props) {
+export default function Navbar({ pengaturan, isAdmin, isBk = false }: Props) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -68,7 +71,7 @@ export default function Navbar({ pengaturan, isAdmin }: Props) {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const show = hover || pinned;
-  const allMenus = isAdmin ? [...menus, ...adminMenus] : menus;
+  const allMenus = isBk ? bkMenus : isAdmin ? [...menus, ...adminMenus] : menus;
 
   const isActive = (href: string) => {
     // "/" dan "/admin" hanya aktif jika persis sama

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -12,10 +12,7 @@ export const runtime = "nodejs";
 export async function GET() {
   try {
     // Khusus admin
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getAdminUser();
 
     if (!user) {
       return NextResponse.json({ error: "Tidak diizinkan." }, { status: 401 });

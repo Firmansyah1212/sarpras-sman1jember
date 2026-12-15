@@ -1,13 +1,11 @@
  "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
+import { getAdminUser } from "@/lib/admin-auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 async function requireAdminSession() {
-  const supabase = await createClient();
-  const { data: { user }, error } = await supabase.auth.getUser();
-  if (error || !user) throw new Error("Sesi admin tidak ditemukan. Silakan login kembali.");
+  if (!(await getAdminUser())) throw new Error("Sesi admin tidak ditemukan atau akun tidak berhak. Silakan login kembali.");
 }
 
 export async function saveSchoolSettings(formData: FormData) {

@@ -2,17 +2,14 @@
 'use server';
 
 import { supabaseAdmin } from './supabase/admin';
-import { createClient } from './supabase/server';
+import { getAdminUser } from './admin-auth';
 import { revalidatePath } from 'next/cache';
 
 // Server action bisa dipanggil langsung dari luar halaman admin, jadi setiap aksi
-// yang mengubah data peminjaman wajib memeriksa sesi login admin di server.
+// yang mengubah data peminjaman wajib memeriksa sesi login admin di server
+// (akun BK tidak dianggap admin).
 async function requireAdmin() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) throw new Error('Sesi admin berakhir. Silakan login kembali.');
+  if (!(await getAdminUser())) throw new Error('Sesi admin berakhir atau akun tidak berhak. Silakan login kembali.');
 }
 
 // Tanggal hari ini menurut WIB (YYYY-MM-DD). Server Vercel memakai UTC, sehingga

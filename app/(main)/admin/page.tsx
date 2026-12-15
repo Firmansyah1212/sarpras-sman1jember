@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { getPeran } from "@/lib/admin-auth";
 
 import { getSemuaPeminjaman } from "@/lib/actions";
 import AdminTable from "@/components/AdminTable";
@@ -7,14 +7,15 @@ import LogoutButton from "@/components/LogoutButton";
 import DownloadProposalButton from "@/components/DownloadProposalButton";
 
 export default async function AdminPage() {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, peran } = await getPeran();
 
   if (!user) {
     redirect("/admin/login");
+  }
+
+  // Akun BK hanya boleh memakai panel BK
+  if (peran === "bk") {
+    redirect("/admin/bk");
   }
 
   const data = await getSemuaPeminjaman();

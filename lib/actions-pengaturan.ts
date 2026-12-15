@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from './supabase/server';
+import { getAdminUser } from './admin-auth';
 import { supabaseAdmin } from './supabase/admin';
 import {
   ALLOWED_LOGO_TYPES,
@@ -44,13 +44,10 @@ export async function savePengaturan(formData: FormData): Promise<SavePengaturan
   // ------------------------------------------------------------
   // 1. Hanya admin (user yang sudah login) yang boleh mengubah
   // ------------------------------------------------------------
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getAdminUser();
 
   if (!user) {
-    return { success: false, message: 'Sesi berakhir. Silakan login kembali sebagai admin.' };
+    return { success: false, message: 'Sesi berakhir atau akun tidak berhak. Silakan login kembali sebagai admin.' };
   }
 
   // ------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 import { randomUUID } from 'crypto';
 import { revalidatePath } from 'next/cache';
-import { createClient } from './supabase/server';
+import { getAdminUser } from './admin-auth';
 import { supabaseAdmin } from './supabase/admin';
 import {
   FILE_FIELDS,
@@ -319,14 +319,6 @@ export async function submitKurasi(sub: KurasiSubmission): Promise<ActionResult>
 /* ================================================================== */
 /* ADMIN                                                               */
 /* ================================================================== */
-async function getAdminUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
-
 const NOT_LOGGED_IN: ActionResult = {
   success: false,
   message: 'Sesi berakhir. Silakan login kembali sebagai admin.',

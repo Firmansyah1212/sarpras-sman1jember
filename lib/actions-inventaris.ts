@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from './supabase/server';
+import { getAdminUser } from './admin-auth';
 import { supabaseAdmin } from './supabase/admin';
 import {
   MAX_JUMLAH,
@@ -16,14 +16,6 @@ export interface ActionResult {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-async function getAdminUser() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user;
-}
 
 const NOT_LOGGED_IN: ActionResult = {
   success: false,

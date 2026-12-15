@@ -1,4 +1,5 @@
-import { createClient } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
+import { getPeran } from "@/lib/admin-auth";
 import { getPengaturan } from "@/lib/pengaturan";
 import { getJadwalPenggunaan } from "@/lib/jadwal";
 import { getRingkasanAdmin } from "@/lib/ringkasan-admin";
@@ -13,26 +14,17 @@ import CekJadwalTanggal from "@/components/CekJadwalTanggal";
 
 export const dynamic = "force-dynamic";
 
-// Apakah pengunjung adalah admin (sudah login)? Dipakai untuk blok "Perlu tindakan".
-async function cekAdmin() {
-  try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    return Boolean(user);
-  } catch {
-    return false;
-  }
-}
-
 export default async function HomePage() {
-  const [pengaturan, data, jadwalAktif, jadwal, isAdmin] = await Promise.all([
+  // Akun BK hanya boleh memakai panel BK; blok "Perlu tindakan" hanya untuk admin
+  const { peran } = await getPeran();
+  if (peran === "bk") redirect("/admin/bk");
+  const isAdmin = peran === "admin";
+
+  const [pengaturan, data, jadwalAktif, jadwal] = await Promise.all([
     getPengaturan(),
     getSemuaPeminjaman(),
     getJadwalAktif().catch(() => 0),
     getJadwalPenggunaan(),
-    cekAdmin(),
   ]);
 
   const total = data.length;
