@@ -7,6 +7,7 @@ import { getPengaturan } from "@/lib/pengaturan";
 import { formatTanggal, labelSemester, labelTanggalPanjang } from "@/lib/bk-config";
 import BkAkses from "@/components/bk/BkAkses";
 import CetakButton from "@/components/bk/CetakButton";
+import NomorSurat from "@/components/bk/NomorSurat";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,9 @@ export const metadata = {
   title: "Surat Panggilan Orang Tua",
   robots: { index: false, follow: false },
 };
+
+const KEPALA_SEKOLAH = "Dr. Suryadi, S.Pd., M.Pd.";
+const NIP_KEPALA_SEKOLAH = "197309221997031003";
 
 const ORDINAL = ["", "pertama", "kedua", "ketiga"];
 
@@ -67,9 +71,7 @@ export default async function SuratPanggilanPage({
 
         <div className="mt-6 text-center">
           <h1 className="text-[13pt] font-bold uppercase underline underline-offset-4">Surat Panggilan Orang Tua / Wali</h1>
-          <p className="mt-1 text-[10.5pt]">
-            Panggilan {ORDINAL[panggilan.tahap] ?? panggilan.tahap} · Nomor: ........ / ........ / BK / ........
-          </p>
+          <NomorSurat label={`Panggilan ${ORDINAL[panggilan.tahap] ?? panggilan.tahap}`} />
         </div>
 
         <p className="mt-6">Yth. Bapak / Ibu Orang Tua / Wali dari:</p>
@@ -149,16 +151,12 @@ export default async function SuratPanggilanPage({
           Demikian surat panggilan ini kami sampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.
         </p>
 
-        <div className="mt-10 grid grid-cols-2 gap-8 break-inside-avoid text-center text-[11pt]">
-          <div>
-            <p>Orang Tua / Wali Siswa,</p>
+        <div className="mt-10 flex justify-end break-inside-avoid text-[11pt]">
+          <div className="w-[75mm] text-center">
+            <p>Kepala {sekolah.nama_sekolah},</p>
             <div className="h-20" />
-            <p>( ............................ )</p>
-          </div>
-          <div>
-            <p>Guru Bimbingan Konseling,</p>
-            <div className="h-20" />
-            <p>( ............................ )</p>
+            <p className="font-bold underline underline-offset-2">{KEPALA_SEKOLAH}</p>
+            <p>NIP. {NIP_KEPALA_SEKOLAH}</p>
           </div>
         </div>
       </article>
