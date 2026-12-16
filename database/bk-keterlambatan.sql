@@ -16,8 +16,10 @@
 create table if not exists public.bk_guru (
   user_id uuid primary key references auth.users (id) on delete cascade,
   nama text,
+  akses_penuh boolean not null default false, -- true = akun ini juga boleh sarpras/inventaris/kurasi
   created_at timestamptz not null default now()
 );
+alter table public.bk_guru add column if not exists akses_penuh boolean not null default false;
 
 -- 2. Data siswa ----------------------------------------------
 -- Diisi lewat halaman "Data Siswa" (impor Excel). NIS menjadi kunci.

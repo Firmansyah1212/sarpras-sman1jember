@@ -43,3 +43,6 @@ CATATAN
 - File baru: components/bk/ui.tsx (komponen bersama).
 - lib/bk.ts: tambahan getRingkasanBk() untuk ringkasan di halaman Input.
 - Tidak ada perubahan SQL. Salin file ke proyek (timpa), lalu deploy.
+- Surat panggilan: nomor surat bisa diisi guru BK di layar (kosong = titik-titik), tanda tangan hanya Kepala Sekolah. File baru: components/bk/NomorSurat.tsx
+- PENTING: ekstrak zip lalu salin ISINYA ke root proyek (sejajar folder app, lib, components). Jangan taruh folder patch di dalam app/.
+- Akses penuh: kolom baru bk_guru.akses_penuh. Akun dengan akses_penuh = true bisa sarpras, inventaris, kurasi, pengaturan DAN panel BK. SQL ada di balasan chat / database/bk-keterlambatan.sql.

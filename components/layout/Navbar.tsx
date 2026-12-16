@@ -71,7 +71,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false }: Props) {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const show = hover || pinned;
-  const allMenus = isBk ? bkMenus : isAdmin ? [...menus, ...adminMenus] : menus;
+  const allMenus = isAdmin ? [...menus, ...adminMenus, ...(isBk ? bkMenus : [])] : isBk ? bkMenus : menus;
 
   const isActive = (href: string) => {
     // "/" dan "/admin" hanya aktif jika persis sama

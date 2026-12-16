@@ -18,7 +18,7 @@ export default async function HomePage() {
   // Akun BK hanya boleh memakai panel BK; blok "Perlu tindakan" hanya untuk admin
   const { peran } = await getPeran();
   if (peran === "bk") redirect("/admin/bk");
-  const isAdmin = peran === "admin";
+  const isAdmin = peran === "admin" || peran === "penuh";
 
   const [pengaturan, data, jadwalAktif, jadwal] = await Promise.all([
     getPengaturan(),
