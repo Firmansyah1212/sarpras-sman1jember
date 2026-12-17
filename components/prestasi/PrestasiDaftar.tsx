@@ -1,0 +1,228 @@
+"use client";
+
+import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Download, ExternalLink, Inbox, Pencil, Search, Trash2 } from "lucide-react";
+import { hapusPrestasi } from "@/lib/actions-prestasi";
+import { formatTanggal, labelSemester } from "@/lib/bk-config";
+import { TINGKAT_LIST, type PrestasiItem } from "@/lib/prestasi-config";
+import { NoBadge, Panel, inputClass, tombolSekunder } from "@/components/bk/ui";
+import { LencanaBidang, LencanaCapaian, LencanaTingkat } from "./Lencana";
+import { unduhCsvPrestasi } from "./csv";
+
+interface Props {
+  semester: string;
+  semesterList: string[];
+  items: PrestasiItem[];
+}
+
+const aksiKecil = "rounded-lg p-2 text-slate-300 transition disabled:opacity-50";
+
+export default function PrestasiDaftar({ semester, semesterList, items }: Props) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [q, setQ] = useState("");
+  const [bidang, setBidang] = useState<"" | "akademik" | "non_akademik">("");
+  const [tingkat, setTingkat] = useState("");
+  const [pesan, setPesan] = useState<string | null>(null);
+
+  const tampil = useMemo(() => {
+    const kata = q.trim().toLowerCase();
+    return items.filter(
+      (p) =>
+        (!bidang || p.bidang === bidang) &&
+        (!tingkat || p.tingkat === tingkat) &&
+        (!kata || `${p.nama} ${p.kelas} ${p.nama_lomba}`.toLowerCase().includes(kata))
+    );
+  }, [items, q, bidang, tingkat]);
+
+  const hapus = (p: PrestasiItem) => {
+    if (!window.confirm(`Hapus prestasi ${p.nama} (${p.nama_lomba})? Tindakan ini tidak bisa dibatalkan.`)) return;
+    startTransition(async () => {
+      const r = await hapusPrestasi(p.id);
+      setPesan(r.success ? null : r.message);
+      if (r.success) router.refresh();
+    });
+  };
+
+  const filterBidang = [
+    { v: "", t: "Semua" },
+    { v: "akademik", t: "Akademik" },
+    { v: "non_akademik", t: "Non-akademik" },
+  ] as const;
+
+  return (
+    <Panel
+      title="Daftar prestasi"
+      description={`${tampil.length.toLocaleString("id-ID")} dari ${items.length.toLocaleString("id-ID")} prestasi · ${labelSemester(semester)}`}
+      action={
+        <button type="button" disabled={tampil.length === 0} onClick={() => unduhCsvPrestasi(tampil, `prestasi-${semester.replace("/", "-")}`)} className={tombolSekunder}>
+          <Download size={15} /> Unduh CSV
+        </button>
+      }
+      className="overflow-hidden"
+    >
+      {/* Filter */}
+      <div className="space-y-3">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px_190px]">
+          <div className="relative">
+            <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Cari nama siswa, kelas, atau lomba"
+              aria-label="Cari prestasi"
+              className={`${inputClass} !mt-0 pl-10`}
+            />
+          </div>
+          <select value={semester} onChange={(e) => router.push(`/admin/prestasi/daftar?semester=${encodeURIComponent(e.target.value)}`)} aria-label="Semester" className={`${inputClass} !mt-0`}>
+            {semesterList.map((s) => (
+              <option key={s} value={s}>
+                {labelSemester(s)}
+              </option>
+            ))}
+          </select>
+          <select value={tingkat} onChange={(e) => setTingkat(e.target.value)} aria-label="Tingkat" className={`${inputClass} !mt-0`}>
+            <option value="">Semua tingkat</option>
+            {TINGKAT_LIST.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="grid w-full grid-cols-3 gap-1 rounded-2xl bg-slate-200/60 p-1 sm:inline-grid sm:w-auto">
+          {filterBidang.map((b) => (
+            <button
+              key={b.v}
+              type="button"
+              aria-pressed={bidang === b.v}
+              onClick={() => setBidang(b.v)}
+              className={`whitespace-nowrap rounded-xl px-3 py-2 text-[13px] font-semibold transition-all sm:px-4 ${
+                bidang === b.v ? "bg-white text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,.12)]" : "text-slate-500 hover:text-slate-900"
+              }`}
+            >
+              {b.t}
+            </button>
+          ))}
+        </div>
+        {pesan && <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{pesan}</p>}
+      </div>
+
+      {tampil.length === 0 ? (
+        <div className="mt-5 rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-12 text-center">
+          <Inbox size={22} className="mx-auto text-slate-300" />
+          <p className="mt-2 text-sm font-medium text-slate-600">{items.length === 0 ? "Belum ada prestasi di semester ini" : "Tidak ada prestasi yang cocok"}</p>
+          <p className="mt-0.5 text-xs text-slate-400">{items.length === 0 ? "Tambahkan lewat tab Input." : "Ubah kata kunci atau filter."}</p>
+        </div>
+      ) : (
+        <>
+          {/* Tabel (layar sedang ke atas) */}
+          <div className="-mx-5 -mb-5 mt-5 hidden overflow-x-auto sm:-mx-6 sm:-mb-6 md:block">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-y border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <th className="w-14 py-2.5 pl-5 pr-2 text-center sm:pl-6">No</th>
+                  <th className="px-3 py-2.5">Siswa</th>
+                  <th className="px-3 py-2.5">Lomba</th>
+                  <th className="px-3 py-2.5">Kategori</th>
+                  <th className="px-3 py-2.5">Capaian</th>
+                  <th className="px-3 py-2.5">Sertifikat</th>
+                  <th className="w-24 py-2.5 pl-2 pr-5 sm:pr-6">
+                    <span className="sr-only">Aksi</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {tampil.map((p, i) => (
+                  <tr key={p.id} className="align-top transition hover:bg-slate-50/60">
+                    <td className="py-3.5 pl-5 pr-2 text-center sm:pl-6">
+                      <NoBadge n={i + 1} />
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <p className="font-semibold text-slate-800">{p.nama}</p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">Kelas {p.kelas}</p>
+                    </td>
+                    <td className="max-w-[16rem] px-3 py-3.5">
+                      <p className="break-words font-medium leading-snug text-slate-700">{p.nama_lomba}</p>
+                      <p className="mt-0.5 text-[11px] tabular-nums text-slate-400">{formatTanggal(p.tanggal_lomba)}</p>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <div className="flex flex-col items-start gap-1.5">
+                        <LencanaBidang bidang={p.bidang} />
+                        <LencanaTingkat tingkat={p.tingkat} />
+                      </div>
+                    </td>
+                    <td className="px-3 py-3.5">
+                      <LencanaCapaian capaian={p.capaian} />
+                    </td>
+                    <td className="px-3 py-3.5 text-[12px] text-slate-500">
+                      {p.no_sertifikat && <p className="break-all tabular-nums">{p.no_sertifikat}</p>}
+                      {p.link_sertifikat ? (
+                        <a href={p.link_sertifikat} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-flex items-center gap-1 font-semibold text-blue-600 hover:underline">
+                          Buka <ExternalLink size={12} />
+                        </a>
+                      ) : (
+                        !p.no_sertifikat && <span className="text-slate-300">-</span>
+                      )}
+                    </td>
+                    <td className="py-3.5 pl-2 pr-5 text-right sm:pr-6">
+                      <div className="flex justify-end">
+                        <Link href={`/admin/prestasi/ubah/${p.id}`} aria-label={`Ubah prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-blue-50 hover:text-blue-600`}>
+                          <Pencil size={15} />
+                        </Link>
+                        <button type="button" onClick={() => hapus(p)} disabled={isPending} aria-label={`Hapus prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-rose-50 hover:text-rose-600`}>
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Kartu (HP) */}
+          <ol className="mt-5 divide-y divide-slate-100 md:hidden">
+            {tampil.map((p, i) => (
+              <li key={p.id} className="flex items-start gap-3 py-4 first:pt-0 last:pb-0">
+                <NoBadge n={i + 1} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-slate-800">{p.nama}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    Kelas {p.kelas} · {formatTanggal(p.tanggal_lomba)}
+                  </p>
+                  <p className="mt-2 break-words text-[13px] leading-snug text-slate-700">{p.nama_lomba}</p>
+                  <div className="mt-2.5 flex flex-wrap gap-1.5">
+                    <LencanaCapaian capaian={p.capaian} />
+                    <LencanaBidang bidang={p.bidang} />
+                    <LencanaTingkat tingkat={p.tingkat} />
+                  </div>
+                  {(p.no_sertifikat || p.link_sertifikat) && (
+                    <p className="mt-2 break-all text-[11px] text-slate-500">
+                      {p.no_sertifikat}
+                      {p.link_sertifikat && (
+                        <a href={p.link_sertifikat} target="_blank" rel="noopener noreferrer" className="ml-2 inline-flex items-center gap-1 font-semibold text-blue-600">
+                          Buka sertifikat <ExternalLink size={11} />
+                        </a>
+                      )}
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 flex-col">
+                  <Link href={`/admin/prestasi/ubah/${p.id}`} aria-label={`Ubah prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-blue-50 hover:text-blue-600`}>
+                    <Pencil size={15} />
+                  </Link>
+                  <button type="button" onClick={() => hapus(p)} disabled={isPending} aria-label={`Hapus prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-rose-50 hover:text-rose-600`}>
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
+    </Panel>
+  );
+}

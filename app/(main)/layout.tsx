@@ -14,7 +14,9 @@ export default async function MainLayout({
   // Menu admin (inventaris, kurasi, pengaturan) hanya untuk admin.
   // Akun BK hanya melihat menu BK.
   return (
-    <AppLayout pengaturan={pengaturan} isAdmin={peran === "admin" || peran === "penuh"} isBk={peran === "bk" || peran === "penuh"}>
+    <AppLayout pengaturan={pengaturan} isAdmin={peran === "admin" || peran === "penuh"} isBk={peran === "bk" || peran === "penuh"}
+      isPrestasi={peran === "prestasi" || peran === "penuh"}
+    >
       {children}
     </AppLayout>
   );

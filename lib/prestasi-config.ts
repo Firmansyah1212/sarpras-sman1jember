@@ -1,0 +1,174 @@
+// Tipe, konstanta, dan logika murni modul Prestasi.
+// Tanpa akses database, aman dipakai di Client maupun Server Component.
+
+import { semesterDari } from './bk-config';
+
+export { semesterDari };
+
+export type Bidang = 'akademik' | 'non_akademik';
+export type Tingkat = 'internasional' | 'nasional' | 'provinsi' | 'kabupaten' | 'umum';
+
+export const BIDANG_LIST: { value: Bidang; label: string; ringkas: string }[] = [
+  { value: 'akademik', label: 'Akademik', ringkas: 'Akademik' },
+  { value: 'non_akademik', label: 'Non-akademik', ringkas: 'Non-akademik' },
+];
+
+export const TINGKAT_LIST: { value: Tingkat; label: string }[] = [
+  { value: 'internasional', label: 'Internasional' },
+  { value: 'nasional', label: 'Nasional' },
+  { value: 'provinsi', label: 'Provinsi' },
+  { value: 'kabupaten', label: 'Kabupaten/Kota' },
+  { value: 'umum', label: 'Umum' },
+];
+
+export const CAPAIAN_GRUP: { grup: string; items: { value: string; label: string }[] }[] = [
+  {
+    grup: 'Juara',
+    items: [
+      { value: 'juara_1', label: 'Juara 1' },
+      { value: 'juara_2', label: 'Juara 2' },
+      { value: 'juara_3', label: 'Juara 3' },
+    ],
+  },
+  {
+    grup: 'Harapan',
+    items: [1, 2, 3, 4, 5].map((n) => ({ value: `harapan_${n}`, label: `Harapan ${n}` })),
+  },
+  {
+    grup: 'Medali',
+    items: [
+      { value: 'emas', label: 'Medali Emas' },
+      { value: 'perak', label: 'Medali Perak' },
+      { value: 'perunggu', label: 'Medali Perunggu' },
+    ],
+  },
+  {
+    grup: 'Lainnya',
+    items: [
+      { value: 'juara_favorit', label: 'Juara Favorit' },
+      { value: 'honorable_mention', label: 'Honorable Mention' },
+    ],
+  },
+];
+
+export const CAPAIAN_VALUES: string[] = CAPAIAN_GRUP.flatMap((g) => g.items.map((i) => i.value));
+
+const CAPAIAN_LABEL = new Map(CAPAIAN_GRUP.flatMap((g) => g.items.map((i) => [i.value, i.label] as const)));
+
+export const labelCapaian = (v: string) => CAPAIAN_LABEL.get(v) ?? v;
+export const labelTingkat = (v: string) => TINGKAT_LIST.find((t) => t.value === v)?.label ?? v;
+export const labelBidang = (v: string) => BIDANG_LIST.find((b) => b.value === v)?.label ?? v;
+
+export const isBidang = (v: unknown): v is Bidang => v === 'akademik' || v === 'non_akademik';
+export const isTingkat = (v: unknown): v is Tingkat => TINGKAT_LIST.some((t) => t.value === v);
+export const isCapaian = (v: unknown): v is string => typeof v === 'string' && CAPAIAN_VALUES.includes(v);
+
+// Kelompok capaian untuk pewarnaan: emas/juara 1 = tertinggi
+export type NadaCapaian = 'emas' | 'perak' | 'perunggu' | 'harapan' | 'lain';
+export function nadaCapaian(v: string): NadaCapaian {
+  if (v === 'juara_1' || v === 'emas') return 'emas';
+  if (v === 'juara_2' || v === 'perak') return 'perak';
+  if (v === 'juara_3' || v === 'perunggu') return 'perunggu';
+  if (v.startsWith('harapan_')) return 'harapan';
+  return 'lain';
+}
+
+export const MAX_NAMA = 100;
+export const MAX_LOMBA = 150;
+export const MAX_KELAS = 30;
+export const MAX_NO_SERTIFIKAT = 80;
+export const MAX_LINK = 500;
+
+export interface PrestasiItem {
+  id: string;
+  nama: string;
+  kelas: string;
+  nama_lomba: string;
+  bidang: Bidang;
+  tingkat: Tingkat;
+  capaian: string;
+  tanggal_lomba: string; // YYYY-MM-DD
+  semester: string;
+  no_sertifikat: string | null;
+  link_sertifikat: string | null;
+}
+
+// Hanya tautan http(s) yang diterima (menolak javascript:, data:, dll.). Mengembalikan null jika tidak valid.
+export function bersihkanLink(v: unknown): string | null {
+  const s = String(v ?? '').trim();
+  if (!s) return null;
+  if (s.length > MAX_LINK) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+// ------------------------------------------------------------
+// Rekap otomatis
+// ------------------------------------------------------------
+export interface SelBidang {
+  akademik: number;
+  non_akademik: number;
+  total: number;
+}
+
+export interface RekapPrestasi {
+  total: number;
+  akademik: number;
+  nonAkademik: number;
+  perTingkat: { tingkat: Tingkat; label: string; sel: SelBidang }[];
+  juaraSatu: number; // juara 1 + medali emas
+}
+
+const selKosong = (): SelBidang => ({ akademik: 0, non_akademik: 0, total: 0 });
+
+export function susunRekap(items: Pick<PrestasiItem, 'bidang' | 'tingkat' | 'capaian'>[]): RekapPrestasi {
+  const per = new Map<Tingkat, SelBidang>(TINGKAT_LIST.map((t) => [t.value, selKosong()]));
+  let akademik = 0;
+  let nonAkademik = 0;
+  let juaraSatu = 0;
+  for (const it of items) {
+    const sel = per.get(it.tingkat);
+    if (!sel) continue;
+    sel[it.bidang] += 1;
+    sel.total += 1;
+    if (it.bidang === 'akademik') akademik += 1;
+    else nonAkademik += 1;
+    if (it.capaian === 'juara_1' || it.capaian === 'emas') juaraSatu += 1;
+  }
+  return {
+    total: akademik + nonAkademik,
+    akademik,
+    nonAkademik,
+    perTingkat: TINGKAT_LIST.map((t) => ({ tingkat: t.value, label: t.label, sel: per.get(t.value)! })),
+    juaraSatu,
+  };
+}
+
+// Rincian per bulan di dalam satu semester (6 bulan)
+export function rekapPerBulan(
+  items: Pick<PrestasiItem, 'bidang' | 'tanggal_lomba'>[],
+  bulanList: string[]
+): { ym: string; akademik: number; nonAkademik: number; total: number }[] {
+  return bulanList.map((ym) => {
+    let a = 0;
+    let n = 0;
+    for (const it of items) {
+      if (it.tanggal_lomba.slice(0, 7) !== ym) continue;
+      if (it.bidang === 'akademik') a += 1;
+      else n += 1;
+    }
+    return { ym, akademik: a, nonAkademik: n, total: a + n };
+  });
+}
+
+// Enam bulan dalam semester: "2026/2027-1" -> 2026-07..2026-12
+export function bulanDalamSemester(key: string): string[] {
+  const m = /^(\d{4})\/(\d{4})-([12])$/.exec(key);
+  if (!m) return [];
+  const [y, bulan] = m[3] === '1' ? [m[1], [7, 8, 9, 10, 11, 12]] : [m[2], [1, 2, 3, 4, 5, 6]];
+  return (bulan as number[]).map((b) => `${y}-${String(b).padStart(2, '0')}`);
+}

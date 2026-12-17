@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { Settings } from "lucide-react";
-import { getPeran } from "@/lib/admin-auth";
+import { getPeran, halamanKhusus } from "@/lib/admin-auth";
 import { getPengaturan } from "@/lib/pengaturan";
 import PengaturanForm from "@/components/admin/PengaturanForm";
 
@@ -15,8 +15,9 @@ export default async function PengaturanPage() {
   }
 
   // Akun BK hanya boleh memakai panel BK
-  if (peran === "bk") {
-    redirect("/admin/bk");
+  const khusus = halamanKhusus(peran);
+  if (khusus) {
+    redirect(khusus);
   }
 
   const pengaturan = await getPengaturan();

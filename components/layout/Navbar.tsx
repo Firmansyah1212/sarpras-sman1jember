@@ -38,6 +38,9 @@ const adminMenus = [
 // Akun BK hanya melihat menu ini
 const bkMenus = [{ title: "Panel BK", href: "/admin/bk", icon: Clock3 }];
 
+// Menu Prestasi (akun Prestasi dan akun admin penuh)
+const prestasiMenus = [{ title: "Prestasi", href: "/admin/prestasi", icon: Trophy }];
+
 // Gerakan pegas untuk pil abu-abu yang mengikuti kursor
 const spring = { type: "spring", stiffness: 520, damping: 38, mass: 0.8 } as const;
 // Kurva halus untuk panel yang turun/naik
@@ -59,9 +62,10 @@ interface Props {
   pengaturan: Pengaturan;
   isAdmin: boolean;
   isBk?: boolean;
+  isPrestasi?: boolean;
 }
 
-export default function Navbar({ pengaturan, isAdmin, isBk = false }: Props) {
+export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi = false }: Props) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -71,7 +75,8 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false }: Props) {
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const show = hover || pinned;
-  const allMenus = isAdmin ? [...menus, ...adminMenus, ...(isBk ? bkMenus : [])] : isBk ? bkMenus : menus;
+  const menuKhusus = [...(isBk ? bkMenus : []), ...(isPrestasi ? prestasiMenus : [])];
+  const allMenus = isAdmin ? [...menus, ...adminMenus, ...menuKhusus] : menuKhusus.length > 0 ? menuKhusus : menus;
 
   const isActive = (href: string) => {
     // "/" dan "/admin" hanya aktif jika persis sama

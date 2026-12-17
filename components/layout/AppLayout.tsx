@@ -9,12 +9,13 @@ interface Props {
   pengaturan: Pengaturan;
   isAdmin: boolean;
   isBk?: boolean;
+  isPrestasi?: boolean;
 }
 
-export default function AppLayout({ children, pengaturan, isAdmin, isBk = false }: Props) {
+export default function AppLayout({ children, pengaturan, isAdmin, isBk = false, isPrestasi = false }: Props) {
   return (
     <div className="flex min-h-screen flex-col bg-[#f5f7fb]">
-      <Navbar pengaturan={pengaturan} isAdmin={isAdmin} isBk={isBk} />
+      <Navbar pengaturan={pengaturan} isAdmin={isAdmin} isBk={isBk} isPrestasi={isPrestasi} />
       <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
         <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getPeran } from "@/lib/admin-auth";
+import { getPeran, halamanKhusus } from "@/lib/admin-auth";
 
 import { getSemuaPeminjaman } from "@/lib/actions";
 import AdminTable from "@/components/AdminTable";
@@ -14,8 +14,9 @@ export default async function AdminPage() {
   }
 
   // Akun BK hanya boleh memakai panel BK
-  if (peran === "bk") {
-    redirect("/admin/bk");
+  const khusus = halamanKhusus(peran);
+  if (khusus) {
+    redirect(khusus);
   }
 
   const data = await getSemuaPeminjaman();

@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getPeran } from "@/lib/admin-auth";
+import { getPeran, halamanKhusus } from "@/lib/admin-auth";
 import { getPengaturan } from "@/lib/pengaturan";
 import { getJadwalPenggunaan } from "@/lib/jadwal";
 import { getRingkasanAdmin } from "@/lib/ringkasan-admin";
@@ -17,7 +17,8 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   // Akun BK hanya boleh memakai panel BK; blok "Perlu tindakan" hanya untuk admin
   const { peran } = await getPeran();
-  if (peran === "bk") redirect("/admin/bk");
+  const khusus = halamanKhusus(peran);
+  if (khusus) redirect(khusus);
   const isAdmin = peran === "admin" || peran === "penuh";
 
   const [pengaturan, data, jadwalAktif, jadwal] = await Promise.all([
