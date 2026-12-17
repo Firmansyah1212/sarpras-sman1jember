@@ -214,6 +214,7 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
                       </td>
                       <td className="max-w-[18rem] px-3 py-3">
                         <p className="break-words leading-snug text-slate-700">{p.nama_lomba}</p>
+                        {p.penyelenggara && <p className="mt-0.5 text-[12px] text-slate-500">{p.penyelenggara}</p>}
                         <p className="mt-0.5 text-[11px] tabular-nums text-slate-400">{formatTanggal(p.tanggal_lomba)}</p>
                       </td>
                       <td className="px-3 py-3">
@@ -241,6 +242,7 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
                       Kelas {p.kelas} · {formatTanggal(p.tanggal_lomba)}
                     </p>
                     <p className="mt-1.5 break-words text-[13px] leading-snug text-slate-700">{p.nama_lomba}</p>
+                    {p.penyelenggara && <p className="mt-0.5 text-[12px] text-slate-500">{p.penyelenggara}</p>}
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <LencanaCapaian capaian={p.capaian} />
                       <LencanaBidang bidang={p.bidang} />

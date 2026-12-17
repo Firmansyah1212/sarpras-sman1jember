@@ -63,9 +63,27 @@ export const isBidang = (v: unknown): v is Bidang => v === 'akademik' || v === '
 export const isTingkat = (v: unknown): v is Tingkat => TINGKAT_LIST.some((t) => t.value === v);
 export const isCapaian = (v: unknown): v is string => typeof v === 'string' && CAPAIAN_VALUES.includes(v);
 
+// Capaian boleh diketik bebas (mis. "Juara 4", "Best Speaker"). Teks yang sama dengan pilihan
+// bawaan (tanpa membedakan huruf besar/kecil) disimpan sebagai kode bawaannya agar terhitung rapi.
+export const MAX_CAPAIAN = 60;
+export const MIN_CAPAIAN = 2;
+const rapikan = (v: string) => v.replace(/\s+/g, ' ').trim();
+const LABEL_KE_KODE = new Map(CAPAIAN_GRUP.flatMap((g) => g.items.map((i) => [i.label.toLowerCase(), i.value] as const)));
+// Beberapa penulisan umum yang sama artinya dengan pilihan bawaan
+LABEL_KE_KODE.set('emas', 'emas');
+LABEL_KE_KODE.set('perak', 'perak');
+LABEL_KE_KODE.set('perunggu', 'perunggu');
+export function normalisasiCapaian(teks: unknown): string {
+  const t = rapikan(String(teks ?? '')).slice(0, MAX_CAPAIAN);
+  if (!t) return '';
+  const lower = t.toLowerCase();
+  return LABEL_KE_KODE.get(lower) ?? (CAPAIAN_VALUES.includes(lower) ? lower : t);
+}
+
 // Kelompok capaian untuk pewarnaan: emas/juara 1 = tertinggi
 export type NadaCapaian = 'emas' | 'perak' | 'perunggu' | 'harapan' | 'lain';
 export function nadaCapaian(v: string): NadaCapaian {
+  if (!CAPAIAN_VALUES.includes(v)) return 'lain';
   if (v === 'juara_1' || v === 'emas') return 'emas';
   if (v === 'juara_2' || v === 'perak') return 'perak';
   if (v === 'juara_3' || v === 'perunggu') return 'perunggu';
@@ -78,12 +96,14 @@ export const MAX_LOMBA = 150;
 export const MAX_KELAS = 30;
 export const MAX_NO_SERTIFIKAT = 80;
 export const MAX_LINK = 500;
+export const MAX_PENYELENGGARA = 150;
 
 export interface PrestasiItem {
   id: string;
   nama: string;
   kelas: string;
   nama_lomba: string;
+  penyelenggara: string | null;
   bidang: Bidang;
   tingkat: Tingkat;
   capaian: string;

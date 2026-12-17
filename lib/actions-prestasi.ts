@@ -12,7 +12,10 @@ import {
   MAX_NO_SERTIFIKAT,
   bersihkanLink,
   isBidang,
-  isCapaian,
+  MAX_CAPAIAN,
+  MAX_PENYELENGGARA,
+  MIN_CAPAIAN,
+  normalisasiCapaian,
   isTingkat,
   semesterDari,
 } from './prestasi-config';
@@ -26,6 +29,7 @@ export interface PrestasiInput {
   nama: string;
   kelas: string;
   nama_lomba: string;
+  penyelenggara: string;
   bidang: string;
   tingkat: string;
   capaian: string;
@@ -66,7 +70,11 @@ function periksa(
 
   if (!isBidang(input?.bidang)) return { error: 'Pilih bidang: akademik atau non-akademik.' };
   if (!isTingkat(input?.tingkat)) return { error: 'Pilih tingkat lomba.' };
-  if (!isCapaian(input?.capaian)) return { error: 'Pilih capaian (juara, harapan, medali, dll.).' };
+  const penyelenggara = clean(input?.penyelenggara, MAX_PENYELENGGARA);
+  if (penyelenggara.length < 2) return { error: 'Penyelenggara lomba wajib diisi.' };
+
+  const capaian = normalisasiCapaian(input?.capaian);
+  if (capaian.length < MIN_CAPAIAN) return { error: `Capaian wajib diisi (pilih atau ketik, maksimal ${MAX_CAPAIAN} karakter).` };
 
   const tanggal = String(input?.tanggal_lomba ?? '');
   if (!isValidYmd(tanggal)) return { error: 'Tanggal lomba tidak valid.' };
@@ -88,7 +96,8 @@ function periksa(
       nama_lomba: namaLomba,
       bidang: input.bidang,
       tingkat: input.tingkat,
-      capaian: input.capaian,
+      penyelenggara,
+      capaian,
       tanggal_lomba: tanggal,
       semester: semesterDari(tanggal),
       no_sertifikat: noSert,

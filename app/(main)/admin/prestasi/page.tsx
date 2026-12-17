@@ -63,6 +63,7 @@ export default async function PrestasiInputPage() {
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold text-slate-800">{p.nama}</p>
                       <p className="mt-0.5 break-words text-[12px] leading-snug text-slate-500">{p.nama_lomba}</p>
+                      {p.penyelenggara && <p className="mt-0.5 text-[11px] text-slate-400">{p.penyelenggara}</p>}
                       <p className="mt-0.5 text-[11px] text-slate-400">
                         Kelas {p.kelas} · {formatTanggal(p.tanggal_lomba)}
                       </p>

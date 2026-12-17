@@ -11,7 +11,7 @@ import {
 } from './prestasi-config';
 
 const PAGE = 1000;
-const KOLOM = 'id, nama, kelas, nama_lomba, bidang, tingkat, capaian, tanggal_lomba, semester, no_sertifikat, link_sertifikat';
+const KOLOM = 'id, nama, kelas, nama_lomba, penyelenggara, bidang, tingkat, capaian, tanggal_lomba, semester, no_sertifikat, link_sertifikat';
 
 export type Hasil<T> = { data: T; error: null } | { data: null; error: string };
 const galat = (e: unknown): { data: null; error: string } => ({

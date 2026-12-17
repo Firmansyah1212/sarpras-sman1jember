@@ -11,7 +11,7 @@ function sel(v: string | number) {
 export function unduhCsvPrestasi(items: PrestasiItem[], namaBerkas: string) {
   const urut = [...items].sort((a, b) => a.tanggal_lomba.localeCompare(b.tanggal_lomba) || a.nama.localeCompare(b.nama));
   const baris: (string | number)[][] = [
-    ["No", "Tanggal lomba", "Nama", "Kelas", "Nama lomba", "Bidang", "Tingkat", "Capaian", "No sertifikat", "Link sertifikat"],
+    ["No", "Tanggal lomba", "Nama", "Kelas", "Nama lomba", "Penyelenggara", "Bidang", "Tingkat", "Capaian", "No sertifikat", "Link sertifikat"],
   ];
   urut.forEach((p, i) =>
     baris.push([
@@ -20,6 +20,7 @@ export function unduhCsvPrestasi(items: PrestasiItem[], namaBerkas: string) {
       p.nama,
       p.kelas,
       p.nama_lomba,
+      p.penyelenggara ?? "",
       labelBidang(p.bidang),
       labelTingkat(p.tingkat),
       labelCapaian(p.capaian),

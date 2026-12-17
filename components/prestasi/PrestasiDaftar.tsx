@@ -33,7 +33,7 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
       (p) =>
         (!bidang || p.bidang === bidang) &&
         (!tingkat || p.tingkat === tingkat) &&
-        (!kata || `${p.nama} ${p.kelas} ${p.nama_lomba}`.toLowerCase().includes(kata))
+        (!kata || `${p.nama} ${p.kelas} ${p.nama_lomba} ${p.penyelenggara ?? ''}`.toLowerCase().includes(kata))
     );
   }, [items, q, bidang, tingkat]);
 
@@ -146,6 +146,7 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
                     </td>
                     <td className="max-w-[16rem] px-3 py-3.5">
                       <p className="break-words font-medium leading-snug text-slate-700">{p.nama_lomba}</p>
+                      {p.penyelenggara && <p className="mt-0.5 text-[12px] text-slate-500">{p.penyelenggara}</p>}
                       <p className="mt-0.5 text-[11px] tabular-nums text-slate-400">{formatTanggal(p.tanggal_lomba)}</p>
                     </td>
                     <td className="px-3 py-3.5">
@@ -194,6 +195,7 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
                     Kelas {p.kelas} · {formatTanggal(p.tanggal_lomba)}
                   </p>
                   <p className="mt-2 break-words text-[13px] leading-snug text-slate-700">{p.nama_lomba}</p>
+                  {p.penyelenggara && <p className="mt-0.5 text-[12px] text-slate-500">{p.penyelenggara}</p>}
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     <LencanaCapaian capaian={p.capaian} />
                     <LencanaBidang bidang={p.bidang} />

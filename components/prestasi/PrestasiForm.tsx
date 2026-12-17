@@ -7,6 +7,9 @@ import { simpanPrestasi, ubahPrestasi, type PrestasiInput } from "@/lib/actions-
 import {
   BIDANG_LIST,
   CAPAIAN_GRUP,
+  MAX_CAPAIAN,
+  MAX_PENYELENGGARA,
+  labelCapaian,
   MAX_KELAS,
   MAX_LOMBA,
   MAX_NAMA,
@@ -26,6 +29,7 @@ const KOSONG: PrestasiInput = {
   nama: "",
   kelas: "",
   nama_lomba: "",
+  penyelenggara: "",
   bidang: "akademik",
   tingkat: "kabupaten",
   capaian: "",
@@ -44,9 +48,10 @@ export default function PrestasiForm({ awal }: { awal?: PrestasiItem }) {
           nama: awal.nama,
           kelas: awal.kelas,
           nama_lomba: awal.nama_lomba,
+          penyelenggara: awal.penyelenggara ?? "",
           bidang: awal.bidang,
           tingkat: awal.tingkat,
-          capaian: awal.capaian,
+          capaian: labelCapaian(awal.capaian),
           tanggal_lomba: awal.tanggal_lomba,
           no_sertifikat: awal.no_sertifikat ?? "",
           link_sertifikat: awal.link_sertifikat ?? "",
@@ -137,6 +142,13 @@ export default function PrestasiForm({ awal }: { awal?: PrestasiItem }) {
           <input id="lomba" required maxLength={MAX_LOMBA} value={f.nama_lomba} onChange={ubah("nama_lomba")} placeholder="mis. Olimpiade Sains Nasional Matematika" autoComplete="off" className={inputClass} />
         </div>
 
+        <div>
+          <label htmlFor="penyelenggara" className={labelClass}>
+            Penyelenggara
+          </label>
+          <input id="penyelenggara" required maxLength={MAX_PENYELENGGARA} value={f.penyelenggara} onChange={ubah("penyelenggara")} placeholder="mis. Kemendikbudristek, Dinas Pendidikan Kab. Jember" autoComplete="off" className={inputClass} />
+        </div>
+
         <fieldset>
           <legend className={labelClass}>Tingkat</legend>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -166,18 +178,23 @@ export default function PrestasiForm({ awal }: { awal?: PrestasiItem }) {
             <label htmlFor="capaian" className={labelClass}>
               Capaian
             </label>
-            <select id="capaian" required value={f.capaian} onChange={ubah("capaian")} className={inputClass}>
-              <option value="">Pilih capaian</option>
-              {CAPAIAN_GRUP.map((g) => (
-                <optgroup key={g.grup} label={g.grup}>
-                  {g.items.map((i) => (
-                    <option key={i.value} value={i.value}>
-                      {i.label}
-                    </option>
-                  ))}
-                </optgroup>
+            <input
+              id="capaian"
+              required
+              list="daftar-capaian"
+              maxLength={MAX_CAPAIAN}
+              value={f.capaian}
+              onChange={ubah("capaian")}
+              placeholder="Pilih atau ketik, mis. Juara 1"
+              autoComplete="off"
+              className={inputClass}
+            />
+            <datalist id="daftar-capaian">
+              {CAPAIAN_GRUP.flatMap((g) => g.items).map((i) => (
+                <option key={i.value} value={i.label} />
               ))}
-            </select>
+            </datalist>
+            <p className="mt-1.5 text-[11px] text-slate-400">Pilih dari saran, atau ketik sendiri (mis. Juara 4, Best Speaker).</p>
           </div>
           <div>
             <label htmlFor="tanggal" className={labelClass}>
