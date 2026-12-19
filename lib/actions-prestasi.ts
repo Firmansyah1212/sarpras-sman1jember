@@ -244,3 +244,18 @@ export async function imporPrestasi(rows: PrestasiInput[]): Promise<ImporPrestas
     ditolak,
   };
 }
+
+export async function hapusPrestasiBanyak(ids: string[]): Promise<ActionResult> {
+  if (!(await akunPrestasi())) return TIDAK_BERHAK;
+  if (!Array.isArray(ids) || ids.length === 0) return { success: false, message: 'Tidak ada prestasi yang dipilih.' };
+  const unik = Array.from(new Set(ids.map(String)));
+  if (unik.length > 1000) return { success: false, message: 'Terlalu banyak sekaligus (maksimal 1000).' };
+  if (unik.some((id) => !UUID_RE.test(id))) return { success: false, message: 'Ada data yang tidak valid.' };
+
+  for (let i = 0; i < unik.length; i += 100) {
+    const { error } = await supabaseAdmin.from('prestasi').delete().in('id', unik.slice(i, i + 100));
+    if (error) return { success: false, message: `Gagal menghapus: ${error.message}` };
+  }
+  refresh();
+  return { success: true, message: `${unik.length} prestasi dihapus.` };
+}

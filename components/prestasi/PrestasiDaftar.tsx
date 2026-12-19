@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, ExternalLink, Inbox, Pencil, Search, Trash2 } from "lucide-react";
-import { hapusPrestasi } from "@/lib/actions-prestasi";
+import { hapusPrestasi, hapusPrestasiBanyak } from "@/lib/actions-prestasi";
 import { formatTanggal, labelSemester } from "@/lib/bk-config";
 import { TINGKAT_LIST, type PrestasiItem } from "@/lib/prestasi-config";
 import { NoBadge, Panel, inputClass, tombolSekunder } from "@/components/bk/ui";
@@ -17,7 +17,8 @@ interface Props {
   items: PrestasiItem[];
 }
 
-const aksiKecil = "rounded-lg p-2 text-slate-300 transition disabled:opacity-50";
+const aksiKecil =
+  "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-500 transition disabled:opacity-50";
 
 export default function PrestasiDaftar({ semester, semesterList, items }: Props) {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
   const [bidang, setBidang] = useState<"" | "akademik" | "non_akademik">("");
   const [tingkat, setTingkat] = useState("");
   const [pesan, setPesan] = useState<string | null>(null);
+  const [pilih, setPilih] = useState<Set<string>>(new Set());
 
   const tampil = useMemo(() => {
     const kata = q.trim().toLowerCase();
@@ -42,7 +44,40 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
     startTransition(async () => {
       const r = await hapusPrestasi(p.id);
       setPesan(r.success ? null : r.message);
-      if (r.success) router.refresh();
+      if (r.success) {
+        setPilih((s) => {
+          const n = new Set(s);
+          n.delete(p.id);
+          return n;
+        });
+        router.refresh();
+      }
+    });
+  };
+
+  const idTampil = tampil.map((p) => p.id);
+  const semuaDipilih = idTampil.length > 0 && idTampil.every((id) => pilih.has(id));
+  const jumlahPilih = idTampil.filter((id) => pilih.has(id)).length;
+  const togglePilih = (id: string) =>
+    setPilih((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const toggleSemua = () => setPilih(semuaDipilih ? new Set() : new Set(idTampil));
+
+  const hapusTerpilih = () => {
+    const ids = idTampil.filter((id) => pilih.has(id));
+    if (ids.length === 0) return;
+    if (!window.confirm(`Hapus ${ids.length} prestasi yang dipilih? Tindakan ini tidak bisa dibatalkan.`)) return;
+    startTransition(async () => {
+      const r = await hapusPrestasiBanyak(ids);
+      setPesan(r.success ? null : r.message);
+      if (r.success) {
+        setPilih(new Set());
+        router.refresh();
+      }
     });
   };
 
@@ -107,6 +142,19 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
             </button>
           ))}
         </div>
+        {jumlahPilih > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3">
+            <p className="text-xs font-medium text-rose-800">{jumlahPilih} prestasi dipilih</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => setPilih(new Set())} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-white">
+                Batal pilih
+              </button>
+              <button type="button" onClick={hapusTerpilih} disabled={isPending} className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-rose-700 disabled:opacity-50">
+                <Trash2 size={13} /> Hapus terpilih
+              </button>
+            </div>
+          </div>
+        )}
         {pesan && <p className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">{pesan}</p>}
       </div>
 
@@ -123,13 +171,16 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-y border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                  <th className="w-14 py-2.5 pl-5 pr-2 text-center sm:pl-6">No</th>
+                  <th className="w-10 py-2.5 pl-5 sm:pl-6">
+                    <input type="checkbox" checked={semuaDipilih} onChange={toggleSemua} aria-label="Pilih semua prestasi yang tampil" className="h-4 w-4 rounded border-slate-300 accent-blue-600" style={{ width: "1rem", padding: 0 }} />
+                  </th>
+                  <th className="w-14 px-2 py-2.5 text-center">No</th>
                   <th className="px-3 py-2.5">Siswa</th>
                   <th className="px-3 py-2.5">Lomba</th>
                   <th className="px-3 py-2.5">Kategori</th>
                   <th className="px-3 py-2.5">Capaian</th>
                   <th className="px-3 py-2.5">Sertifikat</th>
-                  <th className="w-24 py-2.5 pl-2 pr-5 sm:pr-6">
+                  <th className="w-44 py-2.5 pl-2 pr-5 sm:pr-6">
                     <span className="sr-only">Aksi</span>
                   </th>
                 </tr>
@@ -137,7 +188,10 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
               <tbody className="divide-y divide-slate-100">
                 {tampil.map((p, i) => (
                   <tr key={p.id} className="align-top transition hover:bg-slate-50/60">
-                    <td className="py-3.5 pl-5 pr-2 text-center sm:pl-6">
+                    <td className="py-3.5 pl-5 sm:pl-6">
+                      <input type="checkbox" checked={pilih.has(p.id)} onChange={() => togglePilih(p.id)} aria-label={`Pilih prestasi ${p.nama}`} className="mt-1 h-4 w-4 rounded border-slate-300 accent-blue-600" style={{ width: "1rem", padding: 0 }} />
+                    </td>
+                    <td className="px-2 py-3.5 text-center">
                       <NoBadge n={i + 1} />
                     </td>
                     <td className="px-3 py-3.5">
@@ -169,12 +223,12 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
                       )}
                     </td>
                     <td className="py-3.5 pl-2 pr-5 text-right sm:pr-6">
-                      <div className="flex justify-end">
-                        <Link href={`/admin/prestasi/ubah/${p.id}`} aria-label={`Ubah prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-blue-50 hover:text-blue-600`}>
-                          <Pencil size={15} />
+                      <div className="flex justify-end gap-1">
+                        <Link href={`/admin/prestasi/ubah/${p.id}`} aria-label={`Ubah prestasi ${p.nama}`} className={`${aksiKecil} bg-slate-100 hover:bg-blue-50 hover:text-blue-700`}>
+                          <Pencil size={13} /> Ubah
                         </Link>
-                        <button type="button" onClick={() => hapus(p)} disabled={isPending} aria-label={`Hapus prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-rose-50 hover:text-rose-600`}>
-                          <Trash2 size={15} />
+                        <button type="button" onClick={() => hapus(p)} disabled={isPending} aria-label={`Hapus prestasi ${p.nama}`} className={`${aksiKecil} bg-slate-100 hover:bg-rose-50 hover:text-rose-700`}>
+                          <Trash2 size={13} /> Hapus
                         </button>
                       </div>
                     </td>
@@ -201,6 +255,18 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
                     <LencanaBidang bidang={p.bidang} />
                     <LencanaTingkat tingkat={p.tingkat} />
                   </div>
+                  <div className="mt-3 flex items-center gap-2">
+                    <label className="mr-auto flex items-center gap-2 text-[11px] font-medium text-slate-500">
+                      <input type="checkbox" checked={pilih.has(p.id)} onChange={() => togglePilih(p.id)} className="h-4 w-4 rounded border-slate-300 accent-blue-600" style={{ width: "1rem", padding: 0 }} />
+                      Pilih
+                    </label>
+                    <Link href={`/admin/prestasi/ubah/${p.id}`} aria-label={`Ubah prestasi ${p.nama}`} className={`${aksiKecil} bg-slate-100 hover:bg-blue-50 hover:text-blue-700`}>
+                      <Pencil size={13} /> Ubah
+                    </Link>
+                    <button type="button" onClick={() => hapus(p)} disabled={isPending} aria-label={`Hapus prestasi ${p.nama}`} className={`${aksiKecil} bg-slate-100 hover:bg-rose-50 hover:text-rose-700`}>
+                      <Trash2 size={13} /> Hapus
+                    </button>
+                  </div>
                   {(p.no_sertifikat || p.link_sertifikat) && (
                     <p className="mt-2 break-all text-[11px] text-slate-500">
                       {p.no_sertifikat}
@@ -211,14 +277,6 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
                       )}
                     </p>
                   )}
-                </div>
-                <div className="flex shrink-0 flex-col">
-                  <Link href={`/admin/prestasi/ubah/${p.id}`} aria-label={`Ubah prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-blue-50 hover:text-blue-600`}>
-                    <Pencil size={15} />
-                  </Link>
-                  <button type="button" onClick={() => hapus(p)} disabled={isPending} aria-label={`Hapus prestasi ${p.nama}`} className={`${aksiKecil} hover:bg-rose-50 hover:text-rose-600`}>
-                    <Trash2 size={15} />
-                  </button>
                 </div>
               </li>
             ))}

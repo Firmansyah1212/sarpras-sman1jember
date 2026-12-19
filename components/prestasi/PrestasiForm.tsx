@@ -2,8 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Loader2, Save, XCircle } from "lucide-react";
-import { simpanPrestasi, ubahPrestasi, type PrestasiInput } from "@/lib/actions-prestasi";
+import { CheckCircle2, Loader2, Save, Trash2, XCircle } from "lucide-react";
+import { hapusPrestasi, simpanPrestasi, ubahPrestasi, type PrestasiInput } from "@/lib/actions-prestasi";
 import {
   BIDANG_LIST,
   CAPAIAN_GRUP,
@@ -85,6 +85,20 @@ export default function PrestasiForm({ awal }: { awal?: PrestasiItem }) {
       // Data lomba dipertahankan: biasanya beberapa siswa mengikuti lomba yang sama
       setStatus({ type: "success", message: `${r.message} Data lomba dipertahankan jika ada siswa lain dari lomba yang sama.` });
       setF((x) => ({ ...x, nama: "", kelas: "", no_sertifikat: "" }));
+      router.refresh();
+    });
+  };
+
+  const hapus = () => {
+    if (!awal || !window.confirm(`Hapus prestasi ${awal.nama} (${awal.nama_lomba})? Tindakan ini tidak bisa dibatalkan.`)) return;
+    setStatus(null);
+    startTransition(async () => {
+      const r = await hapusPrestasi(awal.id);
+      if (!r.success) {
+        setStatus({ type: "error", message: r.message });
+        return;
+      }
+      router.push("/admin/prestasi/daftar");
       router.refresh();
     });
   };
@@ -237,9 +251,14 @@ export default function PrestasiForm({ awal }: { awal?: PrestasiItem }) {
 
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           {awal && (
-            <button type="button" onClick={() => router.push("/admin/prestasi/daftar")} className={tombolSekunder}>
-              Batal
-            </button>
+            <>
+              <button type="button" onClick={hapus} disabled={isPending} className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-50 sm:mr-auto">
+                <Trash2 size={15} /> Hapus prestasi
+              </button>
+              <button type="button" onClick={() => router.push("/admin/prestasi/daftar")} className={tombolSekunder}>
+                Batal
+              </button>
+            </>
           )}
           <button type="submit" disabled={isPending} className={`${tombolUtama} sm:min-w-[11rem]`}>
             {isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
