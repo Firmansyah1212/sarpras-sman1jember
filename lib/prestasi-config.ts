@@ -192,3 +192,32 @@ export function bulanDalamSemester(key: string): string[] {
   const [y, bulan] = m[3] === '1' ? [m[1], [7, 8, 9, 10, 11, 12]] : [m[2], [1, 2, 3, 4, 5, 6]];
   return (bulan as number[]).map((b) => `${y}-${String(b).padStart(2, '0')}`);
 }
+
+// ------------------------------------------------------------
+// Rekap tahunan: "2026" = tahun kalender (Jan-Des); "2025/2026" = tahun ajaran (Jul-Jun)
+// ------------------------------------------------------------
+export const TAHUN_RE = /^(\d{4})(?:\/(\d{4}))?$/;
+
+export function isTahunValid(key: string): boolean {
+  const m = TAHUN_RE.exec(key);
+  if (!m) return false;
+  const y1 = Number(m[1]);
+  if (y1 < 2000 || y1 > 2100) return false;
+  return m[2] === undefined || Number(m[2]) === y1 + 1;
+}
+
+export function bulanDalamTahun(key: string): string[] {
+  const m = TAHUN_RE.exec(key);
+  if (!m) return [];
+  const p = (n: number) => String(n).padStart(2, '0');
+  if (m[2] === undefined) return Array.from({ length: 12 }, (_, i) => `${m[1]}-${p(i + 1)}`);
+  return [7, 8, 9, 10, 11, 12].map((b) => `${m[1]}-${p(b)}`).concat([1, 2, 3, 4, 5, 6].map((b) => `${m[2]}-${p(b)}`));
+}
+
+export function rentangTahun(key: string): { awal: string; akhir: string } {
+  const m = TAHUN_RE.exec(key)!;
+  if (m[2] === undefined) return { awal: `${m[1]}-01-01`, akhir: `${m[1]}-12-31` };
+  return { awal: `${m[1]}-07-01`, akhir: `${m[2]}-06-30` };
+}
+
+export const labelTahun = (key: string) => (key.includes('/') ? `Tahun ajaran ${key}` : `Tahun ${key}`);

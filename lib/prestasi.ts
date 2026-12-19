@@ -4,6 +4,8 @@ import { todayWIB } from './jadwal';
 import { awalAkhirBulan, daftarSemester, rentangSemester, semesterDari } from './bk-config';
 import {
   bulanDalamSemester,
+  bulanDalamTahun,
+  rentangTahun,
   rekapPerBulan,
   susunRekap,
   type PrestasiItem,
@@ -67,6 +69,15 @@ export function pilihanSemester(): string[] {
   return daftarSemester(semesterDari(todayWIB()), 8);
 }
 
+// Pilihan rekap tahunan: tahun kalender (Jan-Des) dan tahun ajaran (Jul-Jun), 4 terakhir masing-masing
+export function pilihanTahun(): { kalender: string[]; ajaran: string[] } {
+  const [y, m] = todayWIB().split('-').map(Number);
+  const kalender = Array.from({ length: 4 }, (_, i) => String(y - i));
+  const mulai = m >= 7 ? y : y - 1;
+  const ajaran = Array.from({ length: 4 }, (_, i) => `${mulai - i}/${mulai - i + 1}`);
+  return { kalender, ajaran };
+}
+
 export interface DaftarSemester {
   semester: string;
   items: PrestasiItem[];
@@ -110,7 +121,7 @@ export async function getRingkasanPrestasi(): Promise<Hasil<RingkasanPrestasi>> 
 }
 
 export interface RekapData {
-  mode: 'bulan' | 'semester';
+  mode: 'bulan' | 'semester' | 'tahun';
   kunci: string; // YYYY-MM atau 2026/2027-1
   semester: string;
   rekap: RekapPrestasi;
@@ -144,6 +155,27 @@ export async function getRekapSemester(semester: string): Promise<Hasil<RekapDat
         semester,
         rekap: susunRekap(items),
         perBulan: rekapPerBulan(items, bulanDalamSemester(semester)),
+        items,
+      },
+      error: null,
+    };
+  } catch (e) {
+    return galat(e);
+  }
+}
+
+export async function getRekapTahun(key: string): Promise<Hasil<RekapData>> {
+  noStore();
+  try {
+    const { awal, akhir } = rentangTahun(key);
+    const items = await ambilRentang(awal, akhir);
+    return {
+      data: {
+        mode: 'tahun',
+        kunci: key,
+        semester: semesterDari(awal),
+        rekap: susunRekap(items),
+        perBulan: rekapPerBulan(items, bulanDalamTahun(key)),
         items,
       },
       error: null,

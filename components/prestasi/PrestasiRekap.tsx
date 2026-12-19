@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarX2, ChevronLeft, ChevronRight, Download, Printer } from "lucide-react";
 import { formatTanggal, geserBulan, labelBulan, labelSemester } from "@/lib/bk-config";
+import { labelTahun } from "@/lib/prestasi-config";
 import type { RekapData } from "@/lib/prestasi";
 import { NoBadge, Panel, BkStatStrip, tombolSekunder } from "@/components/bk/ui";
 import { LencanaBidang, LencanaCapaian, LencanaTingkat } from "./Lencana";
@@ -12,21 +13,22 @@ import { unduhCsvPrestasi } from "./csv";
 interface Props {
   data: RekapData;
   semesterList: string[];
+  tahunList: { kalender: string[]; ajaran: string[] };
 }
 
 const navBtn =
   "flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900";
 
-export default function PrestasiRekap({ data, semesterList }: Props) {
+export default function PrestasiRekap({ data, semesterList, tahunList }: Props) {
   const router = useRouter();
   const { mode, kunci, rekap, items } = data;
-  const judul = mode === "bulan" ? labelBulan(kunci) : labelSemester(kunci);
+  const judul = mode === "bulan" ? labelBulan(kunci) : mode === "semester" ? labelSemester(kunci) : labelTahun(kunci);
   const sel = (t: string) => rekap.perTingkat.find((x) => x.tingkat === t)?.sel.total ?? 0;
   const terbanyakBulan = Math.max(1, ...data.perBulan.map((b) => b.total));
 
   const urlSemester = (s: string) => `/admin/prestasi/rekap?mode=semester&semester=${encodeURIComponent(s)}`;
   const tab = (aktif: boolean) =>
-    `rounded-xl px-5 py-2 text-[13px] font-semibold transition-all ${
+    `rounded-xl px-4 py-2 text-[13px] font-semibold transition-all ${
       aktif ? "bg-white text-slate-900 shadow-[0_1px_3px_rgba(15,23,42,.12)]" : "text-slate-500 hover:text-slate-900"
     }`;
 
@@ -35,12 +37,15 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
       {/* Pemilih periode + aksi */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between print:hidden">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-grid grid-cols-2 gap-1 rounded-2xl bg-slate-200/60 p-1">
+          <div className="inline-grid grid-cols-3 gap-1 rounded-2xl bg-slate-200/60 p-1">
             <Link href={mode === "bulan" ? `/admin/prestasi/rekap?mode=bulan&bulan=${kunci}` : "/admin/prestasi/rekap?mode=bulan"} replace className={`${tab(mode === "bulan")} text-center`} aria-current={mode === "bulan" ? "page" : undefined}>
               Bulanan
             </Link>
             <Link href={urlSemester(data.semester)} replace className={`${tab(mode === "semester")} text-center`} aria-current={mode === "semester" ? "page" : undefined}>
               Semester
+            </Link>
+            <Link href={mode === "tahun" ? `/admin/prestasi/rekap?mode=tahun&tahun=${encodeURIComponent(kunci)}` : "/admin/prestasi/rekap?mode=tahun"} replace className={`${tab(mode === "tahun")} text-center`} aria-current={mode === "tahun" ? "page" : undefined}>
+              Tahun
             </Link>
           </div>
 
@@ -60,7 +65,7 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
                 <ChevronRight size={16} />
               </Link>
             </div>
-          ) : (
+          ) : mode === "semester" ? (
             <select
               value={kunci}
               onChange={(e) => router.push(urlSemester(e.target.value))}
@@ -72,6 +77,28 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
                   {labelSemester(s)}
                 </option>
               ))}
+            </select>
+          ) : (
+            <select
+              value={kunci}
+              onChange={(e) => router.push(`/admin/prestasi/rekap?mode=tahun&tahun=${encodeURIComponent(e.target.value)}`)}
+              aria-label="Pilih tahun"
+              className="h-11 w-auto rounded-xl border border-slate-200 bg-white px-4 py-0 text-sm font-semibold text-slate-800 shadow-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+            >
+              <optgroup label="Tahun kalender (Jan-Des)">
+                {tahunList.kalender.map((t) => (
+                  <option key={t} value={t}>
+                    {labelTahun(t)}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="Tahun ajaran (Jul-Jun)">
+                {tahunList.ajaran.map((t) => (
+                  <option key={t} value={t}>
+                    {labelTahun(t)}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           )}
         </div>
@@ -108,7 +135,7 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
         </div>
       ) : (
         <>
-          <div className={`grid gap-6 ${mode === "semester" ? "xl:grid-cols-2" : ""} xl:items-start`}>
+          <div className={`grid gap-6 ${mode !== "bulan" ? "xl:grid-cols-2" : ""} xl:items-start`}>
             {/* ---------- Per tingkat ---------- */}
             <Panel title="Rekap per tingkat" description="Dihitung otomatis dari data prestasi." className="overflow-hidden">
               <div className="-mx-5 -mb-5 -mt-5 sm:-mx-6 sm:-mb-6 sm:-mt-6">
@@ -149,7 +176,7 @@ export default function PrestasiRekap({ data, semesterList }: Props) {
             </Panel>
 
             {/* ---------- Per bulan (semester) ---------- */}
-            {mode === "semester" && (
+            {mode !== "bulan" && (
               <Panel title="Rekap per bulan" description={`Rincian tiap bulan pada ${judul}.`} className="overflow-hidden">
                 <div className="-mx-5 -mb-5 -mt-5 sm:-mx-6 sm:-mb-6 sm:-mt-6">
                   <table className="w-full text-left text-sm">
