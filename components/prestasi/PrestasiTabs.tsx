@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, ListChecks, PlusCircle } from "lucide-react";
+import { BarChart3, FileUp, ListChecks, PlusCircle } from "lucide-react";
 
 const tabs = [
   { title: "Input", href: "/admin/prestasi", icon: PlusCircle },
   { title: "Daftar", href: "/admin/prestasi/daftar", icon: ListChecks },
   { title: "Rekap", href: "/admin/prestasi/rekap", icon: BarChart3 },
+  { title: "Impor", href: "/admin/prestasi/impor", icon: FileUp },
 ];
 
 // Segmented control ala iOS, sama seperti panel BK
@@ -15,7 +16,7 @@ export default function PrestasiTabs() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Menu Prestasi" className="grid grid-cols-3 gap-1 rounded-2xl bg-slate-200/60 p-1 sm:inline-flex print:hidden">
+    <nav aria-label="Menu Prestasi" className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-200/60 p-1 sm:inline-flex print:hidden">
       {tabs.map((tab) => {
         const Icon = tab.icon;
         const active = tab.href === "/admin/prestasi" ? pathname === tab.href || pathname.startsWith("/admin/prestasi/ubah") : pathname === tab.href || pathname.startsWith(tab.href + "/");

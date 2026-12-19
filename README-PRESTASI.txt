@@ -1,0 +1,21 @@
+PATCH v4 - Modul Prestasi Siswa (kumulatif: sudah termasuk BK v3)
+
+PASANG
+1. Ekstrak zip, lalu salin ISINYA ke root proyek (sejajar folder app, lib, components, database). Timpa file yang sama.
+   Jangan taruh folder patch di dalam app/.
+2. Supabase > SQL Editor: jalankan isi database/prestasi.sql
+3. Buat akun login baru di Authentication > Users (email + password), lalu daftarkan:
+     insert into public.prestasi_user (user_id, nama)
+     select id, 'Operator Prestasi' from auth.users
+     where lower(email) = lower('EMAIL_AKUN_PRESTASI')
+     on conflict (user_id) do nothing;
+4. Deploy. Akun ini hanya melihat menu Prestasi.
+   Akun admin penuh (bk_guru.akses_penuh = true) otomatis juga bisa membuka Prestasi.
+
+IMPOR EXCEL (tab Impor)
+- Unggah .xlsx/.csv (dari Google Sheets: File > Download > Microsoft Excel). Ada pratinjau, baris guru dilewati, bidang akademik/non-akademik ditebak dari nama lomba dan bisa diubah per baris. Tidak perlu SQL tambahan.
+
+CATATAN
+- Satu akun, satu peran. Jangan daftarkan akun yang sama di bk_guru dan prestasi_user.
+- Tingkat: Internasional, Nasional, Provinsi, Kabupaten/Kota, Umum.
+- Semester dihitung dari tanggal lomba (Jul-Des = Ganjil, Jan-Jun = Genap).

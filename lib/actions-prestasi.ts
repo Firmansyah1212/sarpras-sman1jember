@@ -5,6 +5,7 @@ import { supabaseAdmin } from './supabase/admin';
 import { cekAksesPrestasi } from './prestasi-auth';
 import { addDays, todayWIB } from './jadwal';
 import { isValidYmd } from './bk-config';
+import { MAX_BARIS_IMPOR_PRESTASI } from './prestasi-impor';
 import {
   MAX_KELAS,
   MAX_LOMBA,
@@ -57,7 +58,8 @@ function refresh() {
 
 // Memeriksa dan merapikan isian. Mengembalikan pesan galat atau data siap simpan.
 function periksa(
-  input: PrestasiInput
+  input: PrestasiInput,
+  opsi: { wajibPenyelenggara: boolean } = { wajibPenyelenggara: true }
 ): { error: string } | { error: null; data: Record<string, string | null> } {
   const nama = clean(input?.nama, MAX_NAMA);
   if (nama.length < 3) return { error: 'Nama siswa wajib diisi (minimal 3 huruf).' };
@@ -71,7 +73,7 @@ function periksa(
   if (!isBidang(input?.bidang)) return { error: 'Pilih bidang: akademik atau non-akademik.' };
   if (!isTingkat(input?.tingkat)) return { error: 'Pilih tingkat lomba.' };
   const penyelenggara = clean(input?.penyelenggara, MAX_PENYELENGGARA);
-  if (penyelenggara.length < 2) return { error: 'Penyelenggara lomba wajib diisi.' };
+  if (opsi.wajibPenyelenggara && penyelenggara.length < 2) return { error: 'Penyelenggara lomba wajib diisi.' };
 
   const capaian = normalisasiCapaian(input?.capaian);
   if (capaian.length < MIN_CAPAIAN) return { error: `Capaian wajib diisi (pilih atau ketik, maksimal ${MAX_CAPAIAN} karakter).` };
@@ -96,7 +98,7 @@ function periksa(
       nama_lomba: namaLomba,
       bidang: input.bidang,
       tingkat: input.tingkat,
-      penyelenggara,
+      penyelenggara: penyelenggara || null,
       capaian,
       tanggal_lomba: tanggal,
       semester: semesterDari(tanggal),
@@ -160,4 +162,85 @@ export async function hapusPrestasi(id: string): Promise<ActionResult> {
 
   refresh();
   return { success: true, message: 'Prestasi dihapus.' };
+}
+
+// ------------------------------------------------------------
+// Impor dari Excel/CSV (dibaca di browser; divalidasi ulang di sini)
+// ------------------------------------------------------------
+export interface ImporPrestasiResult extends ActionResult {
+  masuk?: number;
+  duplikat?: number;
+  ditolak?: number;
+}
+
+const kunciDuplikat = (nama: unknown, lomba: unknown, tanggal: unknown) =>
+  `${String(nama).toLowerCase()}|${String(lomba).toLowerCase()}|${tanggal}`;
+
+export async function imporPrestasi(rows: PrestasiInput[]): Promise<ImporPrestasiResult> {
+  const userId = await akunPrestasi();
+  if (!userId) return TIDAK_BERHAK;
+  if (!Array.isArray(rows) || rows.length === 0) return { success: false, message: 'Tidak ada data untuk diimpor.' };
+  if (rows.length > MAX_BARIS_IMPOR_PRESTASI) {
+    return { success: false, message: `Terlalu banyak baris (maksimal ${MAX_BARIS_IMPOR_PRESTASI} per impor).` };
+  }
+
+  // Validasi ulang tiap baris: jangan percaya data dari browser
+  const valid: Record<string, string | null>[] = [];
+  let ditolak = 0;
+  for (const r of rows) {
+    const p = periksa(r, { wajibPenyelenggara: false });
+    if (p.error !== null) ditolak++;
+    else valid.push(p.data);
+  }
+  if (valid.length === 0) return { success: false, message: 'Tidak ada baris yang lolos pemeriksaan. Periksa kembali berkasnya.' };
+
+  // Buang baris kembar: di dalam berkas dan yang sudah tercatat (siswa + lomba + tanggal sama)
+  const tanggalList = valid.map((v) => String(v.tanggal_lomba)).sort();
+  const sudahAda = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabaseAdmin
+      .from('prestasi')
+      .select('nama, nama_lomba, tanggal_lomba')
+      .gte('tanggal_lomba', tanggalList[0])
+      .lte('tanggal_lomba', tanggalList[tanggalList.length - 1])
+      .order('id')
+      .range(from, from + 999);
+    if (error) return { success: false, message: `Gagal memeriksa data yang sudah ada: ${error.message}` };
+    for (const d of data ?? []) sudahAda.add(kunciDuplikat(d.nama, d.nama_lomba, d.tanggal_lomba));
+    if (!data || data.length < 1000) break;
+  }
+
+  const baru: Record<string, string | null>[] = [];
+  let duplikat = 0;
+  for (const v of valid) {
+    const k = kunciDuplikat(v.nama, v.nama_lomba, v.tanggal_lomba);
+    if (sudahAda.has(k)) {
+      duplikat++;
+      continue;
+    }
+    sudahAda.add(k);
+    baru.push(v);
+  }
+
+  for (let i = 0; i < baru.length; i += 200) {
+    const { error } = await supabaseAdmin
+      .from('prestasi')
+      .insert(baru.slice(i, i + 200).map((v) => ({ ...v, dicatat_oleh: userId })));
+    if (error) {
+      return {
+        success: false,
+        message: `Impor berhenti setelah ${i} baris: ${error.message}. Baris yang sudah masuk tidak akan ganda jika Anda mengimpor ulang berkas yang sama.`,
+      };
+    }
+  }
+
+  refresh();
+  const catatan = [duplikat ? `${duplikat} dilewati karena sudah tercatat` : '', ditolak ? `${ditolak} ditolak` : ''].filter(Boolean);
+  return {
+    success: true,
+    message: `Impor selesai: ${baru.length} prestasi masuk${catatan.length ? `, ${catatan.join(', ')}` : ''}.`,
+    masuk: baru.length,
+    duplikat,
+    ditolak,
+  };
 }

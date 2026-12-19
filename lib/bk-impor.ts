@@ -231,12 +231,13 @@ function atribut(tag: string, nama: string): string | null {
   return m ? decodeXml(m[1]) : null;
 }
 
-export async function bacaBerkasSiswa(file: File): Promise<HasilBaca> {
-  const gagal = (error: string): HasilBaca => ({ data: [], dilewati: 0, duplikat: 0, kolomTerbaca: [], error });
+// Membaca sheet pertama berkas .xlsx / .csv menjadi tabel teks. Dipakai impor siswa BK dan impor prestasi.
+export async function bacaTabelBerkas(file: File): Promise<{ rows: string[][]; error: null } | { rows: null; error: string }> {
+  const gagal = (error: string) => ({ rows: null, error });
   const nama = file.name.toLowerCase();
 
   try {
-    if (nama.endsWith('.csv')) return petakanSiswa(parseCsv(await file.text()));
+    if (nama.endsWith('.csv')) return { rows: parseCsv(await file.text()), error: null };
     if (nama.endsWith('.xls')) {
       return gagal('Format .xls lama tidak didukung. Buka di Excel lalu simpan sebagai .xlsx atau .csv.');
     }
@@ -272,8 +273,14 @@ export async function bacaBerkasSiswa(file: File): Promise<HasilBaca> {
 
     const sharedXml = (await zip.file('xl/sharedStrings.xml')?.async('string')) ?? '';
     const sheetXml = await zip.file(jalurSheet)!.async('string');
-    return petakanSiswa(parseSheetXml(sheetXml, parseSharedStrings(sharedXml)));
+    return { rows: parseSheetXml(sheetXml, parseSharedStrings(sharedXml)), error: null };
   } catch {
     return gagal('Berkas tidak dapat dibaca. Pastikan berkasnya tidak rusak atau diberi password.');
   }
+}
+
+export async function bacaBerkasSiswa(file: File): Promise<HasilBaca> {
+  const t = await bacaTabelBerkas(file);
+  if (t.error !== null) return { data: [], dilewati: 0, duplikat: 0, kolomTerbaca: [], error: t.error };
+  return petakanSiswa(t.rows);
 }
