@@ -42,14 +42,14 @@ export default async function HomePage() {
     <div className="space-y-14 lg:space-y-16">
       <DashHero namaSekolah={pengaturan.nama_sekolah} tahunPelajaran={pengaturan.tahun_pelajaran} jadwal={jadwal} />
 
+      {prestasi && <PrestasiBeranda data={prestasi} />}
+
       {ringkasan && <AdminAttention menunggu={menunggu} ringkasan={ringkasan} />}
 
       <section>
         <SectionHeading title="Apa yang ingin kamu lakukan?" description="Pilih layanan yang kamu butuhkan." />
         <ServiceTiles />
       </section>
-
-      {prestasi && <PrestasiBeranda data={prestasi} />}
 
       <section id="jadwal" className="scroll-mt-28">
         <SectionHeading

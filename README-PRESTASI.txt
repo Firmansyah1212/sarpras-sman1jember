@@ -22,6 +22,6 @@ CATATAN
 
 TAMBAHAN: Slider prestasi di beranda
 - File baru: components/dash/PrestasiSlider.tsx dan PrestasiBeranda.tsx
-- app/(main)/page.tsx: bagian "Kebanggaan sekolah kita" setelah kartu layanan.
+- app/(main)/page.tsx: bagian "Kebanggaan sekolah kita" tepat di bawah hero beranda.
 - Bagian otomatis tersembunyi bila belum ada prestasi. Tidak perlu SQL baru.
 - Nama di beranda: ubah NAMA_DI_BERANDA di lib/prestasi-config.ts menjadi 'singkat' bila ingin disamarkan.
