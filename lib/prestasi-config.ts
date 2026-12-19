@@ -221,3 +221,41 @@ export function rentangTahun(key: string): { awal: string; akhir: string } {
 }
 
 export const labelTahun = (key: string) => (key.includes('/') ? `Tahun ajaran ${key}` : `Tahun ${key}`);
+
+// ------------------------------------------------------------
+// Tampilan publik (beranda)
+// ------------------------------------------------------------
+// Cara nama siswa ditampilkan di beranda yang bisa dilihat semua orang:
+//   'lengkap' = nama lengkap, 'singkat' = nama depan + inisial (mis. "Naufalino P. J.")
+export const NAMA_DI_BERANDA: 'lengkap' | 'singkat' = 'lengkap';
+
+export function namaPublik(nama: string, mode: 'lengkap' | 'singkat' = NAMA_DI_BERANDA): string {
+  const kata = nama.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (mode === 'lengkap' || kata.length <= 1) return kata.join(' ');
+  return [kata[0], ...kata.slice(1).map((k) => `${k[0].toUpperCase()}.`)].join(' ');
+}
+
+const BOBOT_TINGKAT: Record<string, number> = { internasional: 5, nasional: 4, provinsi: 3, kabupaten: 2, umum: 1 };
+const BOBOT_CAPAIAN: Record<string, number> = {
+  juara_1: 10, emas: 10, juara_2: 9, perak: 9, juara_3: 8, perunggu: 8,
+  harapan_1: 6, harapan_2: 6, harapan_3: 6, harapan_4: 5, harapan_5: 5, juara_favorit: 4, honorable_mention: 4,
+};
+
+// Urutan sorotan: tingkat tertinggi dulu, lalu capaian terbaik, lalu yang terbaru
+export function urutSorotan<T extends { tingkat: string; capaian: string; tanggal_lomba: string }>(a: T, b: T): number {
+  return (
+    (BOBOT_TINGKAT[b.tingkat] ?? 0) - (BOBOT_TINGKAT[a.tingkat] ?? 0) ||
+    (BOBOT_CAPAIAN[b.capaian] ?? 3) - (BOBOT_CAPAIAN[a.capaian] ?? 3) ||
+    b.tanggal_lomba.localeCompare(a.tanggal_lomba)
+  );
+}
+
+// Angka/kata besar di kartu: juara_2 -> { besar: "2", kecil: "Juara" }
+export function tampilCapaian(capaian: string): { besar: string; kecil: string; panjang: boolean } {
+  const m = /^(juara|harapan)_(\d)$/.exec(capaian);
+  if (m) return { besar: m[2], kecil: m[1] === 'juara' ? 'Juara' : 'Harapan', panjang: false };
+  if (capaian === 'emas' || capaian === 'perak' || capaian === 'perunggu') {
+    return { besar: labelCapaian(capaian).replace('Medali ', ''), kecil: 'Medali', panjang: true };
+  }
+  return { besar: labelCapaian(capaian), kecil: '', panjang: true };
+}

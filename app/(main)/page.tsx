@@ -10,6 +10,8 @@ import ServiceTiles from "@/components/dash/ServiceTiles";
 import StatStrip from "@/components/dash/StatStrip";
 import HowItWorks from "@/components/dash/HowItWorks";
 import SectionHeading from "@/components/dash/SectionHeading";
+import PrestasiBeranda from "@/components/dash/PrestasiBeranda";
+import { getBerandaPrestasi } from "@/lib/prestasi";
 import CekJadwalTanggal from "@/components/CekJadwalTanggal";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +23,12 @@ export default async function HomePage() {
   if (khusus) redirect(khusus);
   const isAdmin = peran === "admin" || peran === "penuh";
 
-  const [pengaturan, data, jadwalAktif, jadwal] = await Promise.all([
+  const [pengaturan, data, jadwalAktif, jadwal, prestasi] = await Promise.all([
     getPengaturan(),
     getSemuaPeminjaman(),
     getJadwalAktif().catch(() => 0),
     getJadwalPenggunaan(),
+    getBerandaPrestasi(),
   ]);
 
   const total = data.length;
@@ -45,6 +48,8 @@ export default async function HomePage() {
         <SectionHeading title="Apa yang ingin kamu lakukan?" description="Pilih layanan yang kamu butuhkan." />
         <ServiceTiles />
       </section>
+
+      {prestasi && <PrestasiBeranda data={prestasi} />}
 
       <section id="jadwal" className="scroll-mt-28">
         <SectionHeading

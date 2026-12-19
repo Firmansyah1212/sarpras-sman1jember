@@ -8,6 +8,7 @@ import {
   rentangTahun,
   rekapPerBulan,
   susunRekap,
+  urutSorotan,
   type PrestasiItem,
   type RekapPrestasi,
 } from './prestasi-config';
@@ -182,5 +183,58 @@ export async function getRekapTahun(key: string): Promise<Hasil<RekapData>> {
     };
   } catch (e) {
     return galat(e);
+  }
+}
+
+// ------------------------------------------------------------
+// Beranda publik: HANYA kolom yang aman ditampilkan (tanpa nomor/link sertifikat)
+// ------------------------------------------------------------
+export interface KartuPrestasi {
+  id: string;
+  nama: string;
+  kelas: string;
+  nama_lomba: string;
+  bidang: PrestasiItem['bidang'];
+  tingkat: PrestasiItem['tingkat'];
+  capaian: string;
+  tanggal_lomba: string;
+}
+
+export interface BerandaPrestasi {
+  tahunAjaran: string; // 2026/2027
+  rekap: RekapPrestasi;
+  kartu: KartuPrestasi[];
+}
+
+// Tahun ajaran berjalan (Jul-Jun) menurut tanggal hari ini
+export function tahunAjaranBerjalan(): string {
+  const [y, m] = todayWIB().split('-').map(Number);
+  const mulai = m >= 7 ? y : y - 1;
+  return `${mulai}/${mulai + 1}`;
+}
+
+export async function getBerandaPrestasi(jumlahKartu = 12): Promise<BerandaPrestasi | null> {
+  noStore();
+  try {
+    const tahunAjaran = tahunAjaranBerjalan();
+    const { awal, akhir } = rentangTahun(tahunAjaran);
+    const items = await ambilRentang(awal, akhir);
+    if (items.length === 0) return null;
+    const kartu = [...items]
+      .sort(urutSorotan)
+      .slice(0, jumlahKartu)
+      .map((p) => ({
+        id: p.id,
+        nama: p.nama,
+        kelas: p.kelas,
+        nama_lomba: p.nama_lomba,
+        bidang: p.bidang,
+        tingkat: p.tingkat,
+        capaian: p.capaian,
+        tanggal_lomba: p.tanggal_lomba,
+      }));
+    return { tahunAjaran, rekap: susunRekap(items), kartu };
+  } catch {
+    return null; // tabel belum dibuat / gangguan: bagian ini disembunyikan, beranda tetap jalan
   }
 }
