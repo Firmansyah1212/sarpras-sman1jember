@@ -25,3 +25,7 @@ TAMBAHAN: Slider prestasi di beranda
 - app/(main)/page.tsx: bagian "Kebanggaan sekolah kita" tepat di bawah hero beranda.
 - Bagian otomatis tersembunyi bila belum ada prestasi. Tidak perlu SQL baru.
 - Nama di beranda: ubah NAMA_DI_BERANDA di lib/prestasi-config.ts menjadi 'singkat' bila ingin disamarkan.
+
+TAMBAHAN: Tombol Login
+- "Panel Admin" dihapus dari menu untuk pengunjung; diganti tombol Login di pojok kanan atas (Navbar.tsx, AppLayout.tsx, app/(main)/layout.tsx).
+- Setelah login, tombol berubah jadi "Panel" yang menuju panel sesuai peran. Admin tetap punya menu Panel Admin.

@@ -1,5 +1,5 @@
 import AppLayout from "@/components/layout/AppLayout";
-import { getPeran } from "@/lib/admin-auth";
+import { getPeran, halamanKhusus } from "@/lib/admin-auth";
 import { getPengaturan } from "@/lib/pengaturan";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +16,8 @@ export default async function MainLayout({
   return (
     <AppLayout pengaturan={pengaturan} isAdmin={peran === "admin" || peran === "penuh"} isBk={peran === "bk" || peran === "penuh"}
       isPrestasi={peran === "prestasi" || peran === "penuh"}
+      sudahLogin={peran !== "tamu"}
+      panelHref={halamanKhusus(peran) ?? "/admin"}
     >
       {children}
     </AppLayout>

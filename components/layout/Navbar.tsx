@@ -9,6 +9,8 @@ import {
   CalendarDays,
   FilePlus2,
   ShieldCheck,
+  LogIn,
+  ArrowRight,
   Settings,
   Boxes,
   ClipboardCheck,
@@ -25,8 +27,10 @@ const menus = [
   { title: "Ajukan Peminjaman", href: "/pinjam", icon: FilePlus2 },
   { title: "Daftar Peminjaman", href: "/daftar", icon: CalendarDays },
   { title: "Ajukan Kurasi", href: "/kurasi", icon: Trophy },
-  { title: "Panel Admin", href: "/admin", icon: ShieldCheck },
 ];
+
+// Hanya untuk admin yang sudah login (pengunjung memakai tombol Login di pojok kanan atas)
+const panelAdminMenu = { title: "Panel Admin", href: "/admin", icon: ShieldCheck };
 
 // Hanya tampil untuk admin
 const adminMenus = [
@@ -63,9 +67,11 @@ interface Props {
   isAdmin: boolean;
   isBk?: boolean;
   isPrestasi?: boolean;
+  sudahLogin?: boolean;
+  panelHref?: string;
 }
 
-export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi = false }: Props) {
+export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi = false, sudahLogin = false, panelHref = "/admin" }: Props) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -76,7 +82,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
 
   const show = hover || pinned;
   const menuKhusus = [...(isBk ? bkMenus : []), ...(isPrestasi ? prestasiMenus : [])];
-  const allMenus = isAdmin ? [...menus, ...adminMenus, ...menuKhusus] : menuKhusus.length > 0 ? menuKhusus : menus;
+  const allMenus = isAdmin ? [...menus, panelAdminMenu, ...adminMenus, ...menuKhusus] : menuKhusus.length > 0 ? menuKhusus : menus;
 
   const isActive = (href: string) => {
     // "/" dan "/admin" hanya aktif jika persis sama
@@ -183,12 +189,35 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
             </div>
           </Link>
 
-          <div className="flex min-w-0 justify-end">
-            <div className="flex shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600 sm:gap-2 sm:px-3 sm:text-xs">
-              <CalendarDays size={15} className="hidden text-blue-600 min-[400px]:block" />
-              <span className="hidden md:inline">Tahun Pelajaran</span>
+          <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+            <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 md:flex">
+              <CalendarDays size={15} className="text-blue-600" />
+              <span className="hidden xl:inline">Tahun Pelajaran</span>
               <span className="text-slate-900">{pengaturan.tahun_pelajaran}</span>
             </div>
+
+            {sudahLogin ? (
+              <Link
+                href={panelHref}
+                className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-blue-100 bg-blue-50 py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-blue-700 outline-none transition hover:border-blue-200 hover:bg-blue-100 focus-visible:ring-4 focus-visible:ring-blue-500/20"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-600/30">
+                  <ShieldCheck size={15} />
+                </span>
+                Panel
+              </Link>
+            ) : pathname.startsWith("/admin/login") ? null : (
+              <Link
+                href="/admin/login"
+                className="group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-slate-900 py-2 pl-3.5 pr-3 text-[13px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,.55)] outline-none ring-1 ring-slate-900 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-600 hover:shadow-[0_10px_22px_-8px_rgba(37,99,235,.7)] hover:ring-blue-600 focus-visible:ring-4 focus-visible:ring-blue-500/30 active:translate-y-0 sm:pl-4"
+              >
+                <LogIn size={15} className="shrink-0 opacity-90" />
+                <span>Login</span>
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-white/25">
+                  <ArrowRight size={12} />
+                </span>
+              </Link>
+            )}
           </div>
         </div>
 
