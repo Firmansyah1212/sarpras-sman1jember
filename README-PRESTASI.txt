@@ -29,3 +29,6 @@ TAMBAHAN: Slider prestasi di beranda
 TAMBAHAN: Tombol Login
 - "Panel Admin" dihapus dari menu untuk pengunjung; diganti tombol Login di pojok kanan atas (Navbar.tsx, AppLayout.tsx, app/(main)/layout.tsx).
 - Setelah login, tombol berubah jadi "Panel" yang menuju panel sesuai peran. Admin tetap punya menu Panel Admin.
+
+TAMBAHAN: Navbar kaca (glassy)
+- components/layout/Navbar.tsx: navbar kaca biru-hitam. Hero beranda memakai desain lama (DashHero.tsx tidak berubah dari aslinya).

@@ -149,8 +149,12 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
         ref={headerRef}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
-        className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl print:hidden"
+        className="sticky top-0 z-40 border-b border-white/10 bg-gradient-to-r from-[#040813]/85 via-[#0b1d45]/80 to-[#040813]/85 shadow-[0_10px_30px_-12px_rgba(2,6,23,.55)] backdrop-blur-2xl backdrop-saturate-150 print:hidden"
       >
+        {/* kilau kaca di bagian atas dan garis biru tipis di tepi bawah */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[.08] via-transparent to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent" />
+
         {/* ===== Baris utama: tombol (HP) | logo + nama di tengah | tahun pelajaran ===== */}
         <div className="mx-auto grid h-[72px] w-full max-w-[1504px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center">
@@ -160,7 +164,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
               aria-label={show ? "Tutup menu" : "Buka menu"}
               aria-expanded={show}
               aria-controls="menu-utama"
-              className="-ml-1 rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 lg:hidden"
+              className="-ml-1 rounded-xl p-2 text-white/80 transition hover:bg-white/10 hover:text-white lg:hidden"
             >
               {show ? <X size={20} /> : <Menu size={20} />}
             </button>
@@ -172,7 +176,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
               <img
                 src={pengaturan.logo_url}
                 alt={`Logo ${pengaturan.nama_sekolah}`}
-                className="h-10 w-10 shrink-0 rounded-2xl border border-slate-200 bg-white object-contain p-1 shadow-sm sm:h-11 sm:w-11"
+                className="h-10 w-10 shrink-0 rounded-2xl border border-white/20 bg-white object-contain p-1 shadow-md shadow-black/30 sm:h-11 sm:w-11"
               />
             ) : (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black tracking-tight text-white shadow-sm sm:h-11 sm:w-11">
@@ -180,26 +184,26 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
               </div>
             )}
             <div className="min-w-0">
-              <p className="line-clamp-2 font-display text-[13px] font-bold leading-tight tracking-tight text-[#14213d] sm:truncate sm:text-[15px]">
+              <p className="line-clamp-2 font-display text-[13px] font-bold leading-tight tracking-tight text-white sm:truncate sm:text-[15px]">
                 Sistem Informasi {pengaturan.nama_sekolah}
               </p>
-              <p className="mt-0.5 hidden truncate text-[10px] font-semibold uppercase tracking-[.16em] text-slate-400 sm:block">
+              <p className="mt-0.5 hidden truncate text-[10px] font-semibold uppercase tracking-[.16em] text-white/45 sm:block">
                 Sarpras · Inventaris · Kurasi Prestasi
               </p>
             </div>
           </Link>
 
           <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
-            <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 md:flex">
-              <CalendarDays size={15} className="text-blue-600" />
+            <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white/75 backdrop-blur md:flex">
+              <CalendarDays size={15} className="text-blue-300" />
               <span className="hidden xl:inline">Tahun Pelajaran</span>
-              <span className="text-slate-900">{pengaturan.tahun_pelajaran}</span>
+              <span className="text-white">{pengaturan.tahun_pelajaran}</span>
             </div>
 
             {sudahLogin ? (
               <Link
                 href={panelHref}
-                className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-blue-100 bg-blue-50 py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-blue-700 outline-none transition hover:border-blue-200 hover:bg-blue-100 focus-visible:ring-4 focus-visible:ring-blue-500/20"
+                className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-white outline-none backdrop-blur transition hover:border-white/25 hover:bg-white/20 focus-visible:ring-4 focus-visible:ring-blue-500/20"
               >
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-600/30">
                   <ShieldCheck size={15} />
@@ -209,11 +213,11 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
             ) : pathname.startsWith("/admin/login") ? null : (
               <Link
                 href="/admin/login"
-                className="group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-slate-900 py-2 pl-3.5 pr-3 text-[13px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(15,23,42,.55)] outline-none ring-1 ring-slate-900 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-600 hover:shadow-[0_10px_22px_-8px_rgba(37,99,235,.7)] hover:ring-blue-600 focus-visible:ring-4 focus-visible:ring-blue-500/30 active:translate-y-0 sm:pl-4"
+                className="group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-white py-2 pl-3.5 pr-3.5 text-[13px] font-semibold text-slate-900 sm:pr-3 shadow-[0_8px_20px_-8px_rgba(147,197,253,.55)] outline-none ring-1 ring-white/70 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-500 hover:text-white hover:shadow-[0_10px_24px_-8px_rgba(59,130,246,.8)] hover:ring-blue-400 focus-visible:ring-4 focus-visible:ring-blue-500/30 active:translate-y-0 sm:pl-4"
               >
                 <LogIn size={15} className="shrink-0 opacity-90" />
                 <span>Login</span>
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/15 transition duration-300 group-hover:translate-x-0.5 group-hover:bg-white/25">
+                <span className="hidden h-5 w-5 items-center justify-center rounded-full bg-slate-900/10 sm:flex transition duration-300 group-hover:translate-x-0.5 group-hover:bg-white/25">
                   <ArrowRight size={12} />
                 </span>
               </Link>
@@ -230,7 +234,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
           aria-label={show ? "Tutup menu" : "Buka menu"}
           aria-expanded={show}
           aria-controls="menu-utama"
-          className="absolute bottom-0 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 shadow-sm outline-none transition-colors hover:border-blue-200 hover:text-blue-600 focus-visible:ring-4 focus-visible:ring-blue-500/20 lg:flex"
+          className="absolute bottom-0 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0b1530] text-white/60 shadow-md shadow-black/30 outline-none transition-colors hover:border-blue-400/50 hover:text-blue-300 focus-visible:ring-4 focus-visible:ring-blue-500/20 lg:flex"
         >
           <motion.span animate={{ rotate: show ? 180 : 0 }} transition={{ duration: 0.3, ease: smooth }}>
             <ChevronDown size={15} />
@@ -249,7 +253,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -14 }}
               transition={{ duration: 0.28, ease: smooth }}
-              className="absolute inset-x-0 top-full border-b border-slate-200/80 bg-white/95 shadow-[0_22px_44px_rgba(16,24,40,.09)] backdrop-blur-xl"
+              className="absolute inset-x-0 top-full border-b border-white/10 bg-gradient-to-b from-[#0a1430]/90 to-[#050914]/90 shadow-[0_26px_50px_rgba(2,6,23,.4)] backdrop-blur-2xl backdrop-saturate-150"
             >
               <motion.div
                 initial="hidden"
@@ -280,7 +284,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
                         onFocus={() => setHoveredItem(menu.href)}
                         onBlur={() => setHoveredItem(null)}
                         className={`group relative flex items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-500/40 lg:inline-flex lg:gap-2 lg:px-4 lg:py-2.5 ${
-                          active ? "text-white" : isHovered ? "text-slate-900" : "text-slate-500"
+                          active ? "text-white" : isHovered ? "text-white" : "text-white/60"
                         }`}
                       >
                         {/* pil abu-abu yang meluncur mengikuti kursor */}
@@ -292,7 +296,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
                               animate={{ opacity: 1 }}
                               exit={{ opacity: 0 }}
                               transition={{ ...spring, opacity: { duration: 0.15 } }}
-                              className="absolute inset-0 rounded-xl bg-slate-100"
+                              className="absolute inset-0 rounded-xl bg-white/10"
                             />
                           )}
                         </AnimatePresence>
@@ -305,7 +309,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
                         <Icon
                           size={17}
                           className={`relative z-10 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 ${
-                            active ? "text-white" : "text-slate-400 group-hover:text-blue-600"
+                            active ? "text-white" : "text-white/45 group-hover:text-blue-300"
                           }`}
                         />
                         <span className="relative z-10">{menu.title}</span>
