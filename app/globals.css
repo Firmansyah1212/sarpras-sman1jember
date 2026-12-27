@@ -4,12 +4,12 @@
 
 :root {
   color-scheme: light;
-  --ink: #101828;
-  --muted: #667085;
-  --line: #e8edf4;
-  --canvas: #f5f7fb;
-  --navy: #101b33;
-  --blue: #356df3;
+  --ink: #0b1b4d;
+  --muted: #64748b;
+  --line: #dde5f3;
+  --canvas: #eef3ff;
+  --navy: #091a50;
+  --blue: #0038f3;
 }
 
 /* Semua judul (h1-h4) otomatis memakai huruf judul */
@@ -23,25 +23,40 @@ body {
   min-height: 100vh;
   background: var(--canvas);
   color: var(--ink);
+  position: relative;
   font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+/* Latar: langit pagi. Gradasi biru muda ke putih kebiruan, dengan awan lembut */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(760px 320px at 14% 6%, rgba(255,255,255,.95), transparent 70%),
+    radial-gradient(860px 380px at 88% 16%, rgba(255,255,255,.75), transparent 70%),
+    radial-gradient(900px 420px at 50% 105%, rgba(0,56,243,.07), transparent 65%),
+    linear-gradient(180deg, #cfe0ff 0%, #e4eeff 34%, #f1f6ff 66%, #f7faff 100%);
+}
+@media print { body::before { display: none; } }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 button { transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
-::selection { background: #dbe7ff; color: #10234c; }
+::selection { background: #cfe0ff; color: #091a50; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: #b9c6e4; border-radius: 999px; }
 ::-webkit-scrollbar-track { background: transparent; }
 input, select, textarea {
   @apply w-full rounded-xl border px-4 py-3 text-sm outline-none transition-all;
-  border-color: #dfe5ee;
+  border-color: #d3dcee;
   background: #fff;
-  color: #172033;
+  color: #0b1b4d;
 }
-input::placeholder, textarea::placeholder { color: #98a2b3; }
+input::placeholder, textarea::placeholder { color: #94a3b8; }
 input:focus, select:focus, textarea:focus {
-  border-color: #6b91fa;
-  box-shadow: 0 0 0 4px rgba(53,109,243,.11);
+  border-color: #5a84ff;
+  box-shadow: 0 0 0 4px rgba(0,56,243,.12);
 }
-.card { @apply rounded-2xl border bg-white; border-color: var(--line); box-shadow: 0 8px 30px rgba(16,24,40,.035); }
+.card { @apply rounded-2xl border bg-white; border-color: var(--line); box-shadow: 0 14px 40px -22px rgba(11,27,77,.3); }
 .container-page { @apply mx-auto w-full max-w-[1440px] px-4 sm:px-6 xl:px-8; }

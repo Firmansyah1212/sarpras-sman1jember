@@ -30,5 +30,7 @@ TAMBAHAN: Tombol Login
 - "Panel Admin" dihapus dari menu untuk pengunjung; diganti tombol Login di pojok kanan atas (Navbar.tsx, AppLayout.tsx, app/(main)/layout.tsx).
 - Setelah login, tombol berubah jadi "Panel" yang menuju panel sesuai peran. Admin tetap punya menu Panel Admin.
 
-TAMBAHAN: Navbar kaca (glassy)
-- components/layout/Navbar.tsx: navbar kaca biru-hitam. Hero beranda memakai desain lama (DashHero.tsx tidak berubah dari aslinya).
+TAMBAHAN: Tema "Langit pagi" (Gaya A)
+- Latar gradasi langit biru muda; hero memakai foto sekolah (public/hero-sekolah.jpg, versi ringan dari bg_sekolah.jpg).
+- Warna biru mengikuti logo sekolah (kobalt #0038f3, biru tua #091a50). Tema emas dan huruf serif dihapus. Tidak perlu install paket baru.
+- File yang berubah: tailwind.config.ts, app/globals.css, Navbar, DashHero, SectionHeading, ServiceTiles, kepala panel BK/Prestasi, halaman login.

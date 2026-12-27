@@ -153,7 +153,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
       >
         {/* kilau kaca di bagian atas dan garis biru tipis di tepi bawah */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[.08] via-transparent to-transparent" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-400/50 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-blue-300/60 to-transparent" />
 
         {/* ===== Baris utama: tombol (HP) | logo + nama di tengah | tahun pelajaran ===== */}
         <div className="mx-auto grid h-[72px] w-full max-w-[1504px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:px-6 lg:px-8">
@@ -176,7 +176,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
               <img
                 src={pengaturan.logo_url}
                 alt={`Logo ${pengaturan.nama_sekolah}`}
-                className="h-10 w-10 shrink-0 rounded-2xl border border-white/20 bg-white object-contain p-1 shadow-md shadow-black/30 sm:h-11 sm:w-11"
+                className="h-10 w-10 shrink-0 rounded-2xl border border-white/30 bg-white object-contain p-1 shadow-md shadow-black/30 sm:h-11 sm:w-11"
               />
             ) : (
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-sm font-black tracking-tight text-white shadow-sm sm:h-11 sm:w-11">
@@ -195,7 +195,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
 
           <div className="flex min-w-0 items-center justify-end gap-2 sm:gap-3">
             <div className="hidden shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-semibold text-white/75 backdrop-blur md:flex">
-              <CalendarDays size={15} className="text-blue-300" />
+              <CalendarDays size={15} className="text-blue-200" />
               <span className="hidden xl:inline">Tahun Pelajaran</span>
               <span className="text-white">{pengaturan.tahun_pelajaran}</span>
             </div>
@@ -205,7 +205,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
                 href={panelHref}
                 className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-white outline-none backdrop-blur transition hover:border-white/25 hover:bg-white/20 focus-visible:ring-4 focus-visible:ring-blue-500/20"
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm shadow-blue-600/30">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-600 text-white shadow-sm shadow-black/30">
                   <ShieldCheck size={15} />
                 </span>
                 Panel
@@ -213,7 +213,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
             ) : pathname.startsWith("/admin/login") ? null : (
               <Link
                 href="/admin/login"
-                className="group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-white py-2 pl-3.5 pr-3.5 text-[13px] font-semibold text-slate-900 sm:pr-3 shadow-[0_8px_20px_-8px_rgba(147,197,253,.55)] outline-none ring-1 ring-white/70 transition duration-300 hover:-translate-y-0.5 hover:bg-blue-500 hover:text-white hover:shadow-[0_10px_24px_-8px_rgba(59,130,246,.8)] hover:ring-blue-400 focus-visible:ring-4 focus-visible:ring-blue-500/30 active:translate-y-0 sm:pl-4"
+                className="group relative inline-flex shrink-0 items-center gap-2 overflow-hidden rounded-full bg-white py-2 pl-3.5 pr-3.5 text-[13px] font-semibold text-slate-900 sm:pr-3 shadow-[0_8px_20px_-8px_rgba(147,197,253,.55)] outline-none ring-1 ring-white/70 transition duration-300 hover:-translate-y-0.5 hover:bg-[#f3ec9a] hover:text-blue-900 hover:shadow-[0_10px_24px_-8px_rgba(243,236,154,.7)] hover:ring-[#f3ec9a] focus-visible:ring-4 focus-visible:ring-blue-500/30 active:translate-y-0 sm:pl-4"
               >
                 <LogIn size={15} className="shrink-0 opacity-90" />
                 <span>Login</span>
@@ -234,7 +234,7 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
           aria-label={show ? "Tutup menu" : "Buka menu"}
           aria-expanded={show}
           aria-controls="menu-utama"
-          className="absolute bottom-0 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0b1530] text-white/60 shadow-md shadow-black/30 outline-none transition-colors hover:border-blue-400/50 hover:text-blue-300 focus-visible:ring-4 focus-visible:ring-blue-500/20 lg:flex"
+          className="absolute bottom-0 left-1/2 z-10 hidden h-6 w-11 -translate-x-1/2 translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#0b1530] text-white/60 shadow-md shadow-black/30 outline-none transition-colors hover:border-blue-300/60 hover:text-blue-200 focus-visible:ring-4 focus-visible:ring-blue-500/20 lg:flex"
         >
           <motion.span animate={{ rotate: show ? 180 : 0 }} transition={{ duration: 0.3, ease: smooth }}>
             <ChevronDown size={15} />
@@ -303,13 +303,13 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
 
                         {/* menu aktif */}
                         {active && (
-                          <span className="absolute inset-0 rounded-xl bg-blue-600 shadow-md shadow-blue-600/25" />
+                          <span className="absolute inset-0 rounded-xl bg-blue-600 shadow-md shadow-blue-600/30" />
                         )}
 
                         <Icon
                           size={17}
                           className={`relative z-10 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:scale-110 ${
-                            active ? "text-white" : "text-white/45 group-hover:text-blue-300"
+                            active ? "text-white" : "text-white/45 group-hover:text-blue-200"
                           }`}
                         />
                         <span className="relative z-10">{menu.title}</span>

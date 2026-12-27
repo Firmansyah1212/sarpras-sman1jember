@@ -133,7 +133,7 @@ export default function CekJadwalTanggal({ today }: { today: string }) {
           {/* ===== Hasil ===== */}
           <div className="min-w-0 p-6 sm:p-7" aria-live="polite">
             <div className="flex items-start gap-4">
-              <div className="flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/25">
+              <div className="flex h-[68px] w-[68px] shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-blue-800 text-white shadow-lg shadow-blue-500/25">
                 <span className="font-display text-[26px] font-bold leading-none">{dayNumber(selected)}</span>
                 <span className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-white/80">
                   {monthShort(selected)}

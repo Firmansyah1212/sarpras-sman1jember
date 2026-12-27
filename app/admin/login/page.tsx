@@ -54,7 +54,7 @@ export default function LoginAdmin() {
       }}
     >
       {/* Overlay */}
-      <div className="absolute inset-0 bg-black/45" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[#040813]/90 via-[#0a1430]/80 to-[#0e1c42]/75" />
 
       {/* Card */}
       <div
@@ -64,10 +64,10 @@ export default function LoginAdmin() {
           max-w-md
           rounded-3xl
           border
-          border-white/30
-          bg-white/90
+          border-white/40
+          bg-white/92
           p-6
-          shadow-[0_0_60px_rgba(59,130,246,0.45)]
+          shadow-[0_30px_90px_-20px_rgba(0,0,0,0.7),0_0_70px_rgba(0,56,243,0.35)]
           backdrop-blur-md
           sm:p-8
         "
@@ -75,7 +75,7 @@ export default function LoginAdmin() {
         {/* Tombol Dashboard */}
         <Link
           href="/"
-          className="mb-6 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-blue-50 hover:text-blue-600"
+          className="mb-6 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-blue-50 hover:text-blue-700"
         >
           <ArrowLeft size={18} />
           Dashboard
@@ -89,7 +89,7 @@ export default function LoginAdmin() {
             className="mx-auto h-20 w-20 object-contain drop-shadow-xl sm:h-24 sm:w-24"
           />
 
-          <h1 className="mt-4 text-xl font-bold text-gray-800 sm:text-2xl">
+          <h1 className="mt-4 text-xl font-bold text-slate-900 sm:text-2xl">
             Sistem Informasi
           </h1>
 
@@ -179,7 +179,7 @@ export default function LoginAdmin() {
               rounded-xl
               bg-gradient-to-r
               from-blue-600
-              to-indigo-700
+              to-blue-900
               py-3
               text-sm
               font-semibold

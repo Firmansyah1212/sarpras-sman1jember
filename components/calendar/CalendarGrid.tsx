@@ -161,7 +161,7 @@ export default function CalendarGrid({
               onClick={() => onSelect(ymd, "click")}
               className={`relative flex aspect-square items-center justify-center rounded-xl text-sm font-semibold outline-none transition-all duration-150 ${s.focus} ${
                 isSelected
-                  ? "scale-105 bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-lg shadow-blue-500/30"
+                  ? "scale-105 bg-gradient-to-br from-blue-500 to-blue-800 text-white shadow-lg shadow-blue-500/30"
                   : `${isPast ? s.past : s.day} ${isToday ? s.today : ""}`
               }`}
             >

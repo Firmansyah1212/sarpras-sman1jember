@@ -16,12 +16,12 @@ interface Props {
 
 export default function AppLayout({ children, pengaturan, isAdmin, isBk = false, isPrestasi = false, sudahLogin = false, panelHref = "/admin" }: Props) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f7fb]">
+    <div className="flex min-h-screen flex-col ">
       <Navbar pengaturan={pengaturan} isAdmin={isAdmin} isBk={isBk} isPrestasi={isPrestasi} sudahLogin={sudahLogin} panelHref={panelHref} />
       <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
         <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>
-      <footer className="px-6 pb-6 text-center print:hidden text-[11px] uppercase tracking-wide text-slate-400">
+      <footer className="px-6 pb-6 text-center print:hidden text-[11px] uppercase tracking-[.18em] text-slate-400">
         SISTEM INFORMASI {pengaturan.nama_sekolah}
       </footer>
     </div>

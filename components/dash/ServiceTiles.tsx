@@ -32,10 +32,10 @@ export default function ServiceTiles() {
         <Link
           key={href}
           href={href}
-          className="group flex flex-col rounded-2xl border border-slate-200 bg-white p-6 transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_16px_40px_rgba(15,23,42,.08)]"
+          className="group flex flex-col rounded-2xl border border-white bg-white/70 p-6 shadow-[0_14px_40px_-22px_rgba(11,27,77,.35)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:bg-white/90 hover:shadow-[0_22px_48px_-22px_rgba(0,56,243,.4)]"
         >
           <div className="flex items-start justify-between">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-blue-600 transition group-hover:border-blue-200 group-hover:bg-blue-50">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-blue-600 transition group-hover:border-blue-600 group-hover:bg-blue-600 group-hover:text-white">
               <Icon size={20} />
             </span>
             <ArrowUpRight size={18} className="text-slate-300 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600" />

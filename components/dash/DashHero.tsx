@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, FilePlus2, Sparkles, Trophy } from "lucide-react";
+import { ArrowRight, FilePlus2, Trophy } from "lucide-react";
 import type { JadwalItem, JadwalPenggunaanData } from "@/lib/jadwal";
 
 function StatusDot({ status }: { status: JadwalItem["status"] }) {
@@ -43,35 +43,31 @@ export default function DashHero({
   }
 
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white">
-      {/* latar: kisi halus yang memudar + cahaya biru lembut */}
+    <section className="relative isolate overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-40px_rgba(6,15,51,.75)]">
+      {/* foto sekolah + lapisan biru tua supaya teks tetap terbaca */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/hero-sekolah.jpg"
+        alt=""
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 -z-20 h-full w-full object-cover object-[center_62%]"
+      />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,rgba(15,23,42,.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(15,23,42,.05)_1px,transparent_1px)] bg-[size:44px_44px] [-webkit-mask-image:radial-gradient(ellipse_70%_90%_at_100%_0%,black,transparent_70%)] [mask-image:radial-gradient(ellipse_70%_90%_at_100%_0%,black,transparent_70%)]"
+        className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(6,15,51,.86)_0%,rgba(6,15,51,.72)_100%)] lg:bg-[linear-gradient(90deg,rgba(6,15,51,.94)_0%,rgba(6,15,51,.78)_42%,rgba(6,15,51,.2)_100%)]"
       />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-400/20 blur-3xl" />
-      <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 left-1/4 h-72 w-72 rounded-full bg-indigo-300/15 blur-3xl" />
 
-      <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-14 lg:p-14">
+      <div className="grid gap-10 p-7 sm:p-12 lg:grid-cols-[1.2fr_1fr] lg:items-center lg:gap-14 lg:p-16">
         {/* ===== Kiri: sapaan ===== */}
-        <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm backdrop-blur">
-            <Sparkles size={13} className="text-blue-600" />
-            Portal layanan sekolah
-          </span>
+        <div className="text-white">
+          <p className="text-sm font-semibold text-[#f3ec9a]">Portal layanan sekolah</p>
 
-          
+          <h1 className="mt-4 text-[2.5rem] font-extrabold leading-[1.06] tracking-[-0.03em] sm:text-6xl lg:text-[3.9rem]">
+            Sistem Informasi {namaSekolah.replace(/(\S+)\s(\S+)$/, "$1\u00A0$2")}
+          </h1>
 
-<h1 className="mt-5 text-4xl font-semibold leading-[1.3] tracking-tight text-slate-900 sm:text-5xl overflow-visible">
-  Sistem Informasi
-  <span className="block overflow-visible bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text pb-2 text-transparent">
-    {namaSekolah}
-  </span>
-</h1>
-
-
-
-          <p className="mt-5 max-w-lg text-base leading-relaxed text-slate-600">
+          <p className="mt-5 max-w-lg text-base leading-relaxed text-white/80">
             Ajukan peminjaman sarana dan prasarana, kirim prestasimu untuk dikurasi, dan lihat jadwal penggunaan ruangan
             kapan saja, dalam satu tempat.
           </p>
@@ -79,7 +75,7 @@ export default function DashHero({
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/pinjam"
-              className="group inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-700"
+              className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-6 py-3.5 text-sm font-semibold text-blue-900 shadow-lg shadow-black/20 outline-none transition hover:bg-[#f3ec9a] focus-visible:ring-4 focus-visible:ring-white/40"
             >
               <FilePlus2 size={16} />
               Ajukan Peminjaman
@@ -87,20 +83,20 @@ export default function DashHero({
             </Link>
             <Link
               href="/kurasi"
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl border border-white/35 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white outline-none backdrop-blur transition hover:bg-white/20 focus-visible:ring-4 focus-visible:ring-white/30"
             >
-              <Trophy size={16} className="text-amber-500" />
+              <Trophy size={16} />
               Ajukan Kurasi Prestasi
             </Link>
           </div>
         </div>
 
         {/* ===== Kanan: ringkasan hari ini ===== */}
-        <div className="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-[0_24px_60px_rgba(15,23,42,.10)] backdrop-blur sm:p-6">
+        <div className="rounded-3xl border border-white/60 bg-white/90 p-6 shadow-[0_30px_70px_-30px_rgba(0,0,0,.6)] backdrop-blur-xl sm:p-7">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Hari ini</p>
-              <p className="mt-0.5 text-sm font-semibold text-slate-900">{jadwal.todayLabel}</p>
+              <p className="text-xs font-semibold text-blue-600">Hari ini</p>
+              <p className="mt-0.5 text-base font-bold text-slate-900">{jadwal.todayLabel}</p>
             </div>
             <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
               {jadwal.hariIni.length} jadwal
@@ -135,7 +131,7 @@ export default function DashHero({
 
           {berikutnya.length > 0 && (
             <div className="mt-4 border-t border-slate-100 pt-4">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Berikutnya</p>
+              <p className="text-xs font-semibold text-blue-600">Berikutnya</p>
               <div className="mt-3 space-y-3">
                 {berikutnya.map((g) => (
                   <div key={g.tanggal}>
@@ -156,7 +152,7 @@ export default function DashHero({
             </div>
           )}
 
-          <Link href="#jadwal" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:gap-2.5">
+          <Link href="#jadwal" className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:gap-2.5 hover:text-blue-800">
             Buka kalender jadwal <ArrowRight size={13} />
           </Link>
         </div>
