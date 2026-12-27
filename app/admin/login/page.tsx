@@ -65,7 +65,7 @@ export default function LoginAdmin() {
           rounded-3xl
           border
           border-white/40
-          bg-white/92
+          bg-white/95
           p-6
           shadow-[0_30px_90px_-20px_rgba(0,0,0,0.7),0_0_70px_rgba(0,56,243,0.35)]
           backdrop-blur-md
