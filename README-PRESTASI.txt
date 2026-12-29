@@ -37,3 +37,6 @@ TAMBAHAN: Tema "Langit pagi" (Gaya A)
 
 TAMBAHAN: Navbar transparan yang berubah jadi kaca saat digulir
 - Navbar.tsx dan AppLayout.tsx. Di paling atas: hanya logo dan menu menempel di latar. Setelah digulir: bilah kaca biru.
+
+TAMBAHAN: Kotak statistik prestasi di beranda (desain baru)
+- components/dash/PrestasiStat.tsx (baru) dan PrestasiBeranda.tsx: kartu total biru dengan angka besar, tiga kartu lain berikon dengan batang porsi dan angka yang menghitung naik saat terlihat.
