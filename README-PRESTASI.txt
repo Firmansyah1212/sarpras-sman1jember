@@ -34,3 +34,6 @@ TAMBAHAN: Tema "Langit pagi" (Gaya A)
 - Latar gradasi langit biru muda; hero memakai foto sekolah (public/hero-sekolah.jpg, versi ringan dari bg_sekolah.jpg).
 - Warna biru mengikuti logo sekolah (kobalt #0038f3, biru tua #091a50). Tema emas dan huruf serif dihapus. Tidak perlu install paket baru.
 - File yang berubah: tailwind.config.ts, app/globals.css, Navbar, DashHero, SectionHeading, ServiceTiles, kepala panel BK/Prestasi, halaman login.
+
+TAMBAHAN: Navbar melayang (fixed) berbentuk pil
+- Navbar.tsx, AppLayout.tsx (jarak atas konten), globals.css (scroll-padding untuk tautan #jadwal).

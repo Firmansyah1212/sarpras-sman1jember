@@ -28,6 +28,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 /* Latar: langit pagi. Gradasi biru muda ke putih kebiruan, dengan awan lembut */
+html { scroll-padding-top: 7rem; }
 body::before {
   content: "";
   position: fixed;
