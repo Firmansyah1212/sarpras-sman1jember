@@ -9,7 +9,6 @@ import {
   CalendarDays,
   FilePlus2,
   ShieldCheck,
-  LogIn,
   ArrowRight,
   Settings,
   Boxes,
@@ -73,8 +72,9 @@ interface Props {
 
 export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi = false, sudahLogin = false }: Props) {
   const pathname = usePathname();
-  const wrapRef = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const menuKhusus = [...(isBk ? bkMenus : []), ...(isPrestasi ? prestasiMenus : [])];
@@ -84,13 +84,20 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
   const banyak = allMenus.length > 5;
   const kelasTrack = banyak ? "hidden xl:flex" : "hidden lg:flex";
   const kelasBurger = banyak ? "xl:hidden" : "lg:hidden";
-  const kelasTeksMerek = banyak ? "hidden sm:block xl:hidden 2xl:block" : "hidden sm:block";
 
   const isActive = (href: string) => {
     // "/" dan "/admin" hanya aktif jika persis sama
     if (href === "/" || href === "/admin") return pathname === href;
     return pathname === href || pathname.startsWith(href + "/");
   };
+
+  // Di paling atas navbar transparan; setelah digulir berubah jadi kaca
+  useEffect(() => {
+    const cek = () => setScrolled(window.scrollY > 24);
+    cek();
+    window.addEventListener("scroll", cek, { passive: true });
+    return () => window.removeEventListener("scroll", cek);
+  }, []);
 
   // Tutup menu setelah pindah halaman
   useEffect(() => {
@@ -114,154 +121,150 @@ export default function Navbar({ pengaturan, isAdmin, isBk = false, isPrestasi =
   }, [open]);
 
   const tampilkanLogin = !sudahLogin && !pathname.startsWith("/admin/login");
+  // Saat menu HP terbuka, bilah selalu berbentuk kaca supaya teks terbaca
+  const kaca = scrolled || open;
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Melayang tetap di atas layar (fixed), mengikuti halaman saat di-scroll */}
-      <header className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4 print:hidden">
-        <div ref={wrapRef} className="pointer-events-auto relative w-full max-w-[1280px]">
-          <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#050b24]/90 p-1.5 pr-2 shadow-[0_24px_50px_-22px_rgba(2,6,23,.85)] ring-1 ring-black/20 backdrop-blur-2xl backdrop-saturate-150 sm:gap-3 sm:p-2 sm:pr-2.5">
-            {/* ===== Merek ===== */}
-            <Link href="/" className="flex min-w-0 shrink-0 items-center gap-2.5 rounded-full pr-2 outline-none focus-visible:ring-2 focus-visible:ring-white/50 sm:pr-3">
-              {pengaturan.logo_url ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={pengaturan.logo_url}
-                  alt={`Logo ${pengaturan.nama_sekolah}`}
-                  className="h-10 w-10 shrink-0 rounded-full bg-white object-contain p-1 sm:h-11 sm:w-11"
-                />
-              ) : (
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-11 sm:w-11">
-                  {initials(pengaturan.nama_sekolah)}
-                </div>
-              )}
-              <div className={`min-w-0 ${kelasTeksMerek}`}>
-                <p className="truncate font-display text-[13px] font-bold leading-tight tracking-tight text-white">
-                  Sistem Informasi {pengaturan.nama_sekolah}
-                </p>
-                <p className="mt-0.5 truncate text-[11px] font-medium text-white/50">Tahun Pelajaran {pengaturan.tahun_pelajaran}</p>
-              </div>
-            </Link>
+      <header ref={wrapRef} className="fixed inset-x-0 top-0 z-50 print:hidden">
+        {/* latar kaca: transparan di paling atas, muncul halus saat halaman digulir */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 border-b border-white/10 bg-[#16245c]/75 shadow-[0_12px_36px_-18px_rgba(6,15,51,.7)] backdrop-blur-2xl backdrop-saturate-150 transition-opacity duration-300 ${
+            kaca ? "opacity-100" : "opacity-0"
+          }`}
+        />
 
-            {/* ===== Menu sebaris (layar lebar) ===== */}
-            <nav
-              aria-label="Menu utama"
-              onPointerLeave={() => setHoveredItem(null)}
-              className={`${kelasTrack} ml-auto items-center gap-0.5 rounded-full bg-[#c5d3f2] p-1`}
-            >
-              {allMenus.map((menu) => {
-                const active = isActive(menu.href);
-                const isHovered = hoveredItem === menu.href && !active;
-                return (
-                  <Link
-                    key={menu.href}
-                    href={menu.href}
-                    title={menu.title}
-                    aria-current={active ? "page" : undefined}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setHoveredItem(menu.href)}
-                    onFocus={() => setHoveredItem(menu.href)}
-                    onBlur={() => setHoveredItem(null)}
-                    className={`relative whitespace-nowrap rounded-full px-3.5 py-2.5 text-[14px] font-semibold outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-blue-700/50 xl:px-4 ${
-                      active ? "text-[#0b1b4d]" : "text-[#0b1b4d]/70 hover:text-[#0b1b4d]"
-                    }`}
-                  >
-                    <AnimatePresence>
-                      {isHovered && (
-                        <motion.span
-                          layoutId="nav-hover"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ ...spring, opacity: { duration: 0.15 } }}
-                          className="absolute inset-0 rounded-full bg-white/45"
-                        />
-                      )}
-                    </AnimatePresence>
-                    {active && (
+        <div className="relative mx-auto flex h-16 w-full max-w-[1360px] items-center gap-2 px-4 sm:h-[68px] sm:px-6 lg:px-8">
+          {/* ===== Logo saja ===== */}
+          <Link
+            href="/"
+            title={`Sistem Informasi ${pengaturan.nama_sekolah} · Tahun Pelajaran ${pengaturan.tahun_pelajaran}`}
+            aria-label={`Sistem Informasi ${pengaturan.nama_sekolah}, ke beranda`}
+            className="mr-1 flex shrink-0 items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 lg:mr-4"
+          >
+            {pengaturan.logo_url ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={pengaturan.logo_url} alt="" className="h-10 w-auto max-w-[3rem] object-contain drop-shadow-sm sm:h-11" />
+            ) : (
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white sm:h-11 sm:w-11">
+                {initials(pengaturan.nama_sekolah)}
+              </div>
+            )}
+          </Link>
+
+          {/* ===== Menu sebaris (layar lebar) ===== */}
+          <nav aria-label="Menu utama" onPointerLeave={() => setHoveredItem(null)} className={`${kelasTrack} items-center gap-0.5`}>
+            {allMenus.map((menu) => {
+              const active = isActive(menu.href);
+              const isHovered = hoveredItem === menu.href && !active;
+              return (
+                <Link
+                  key={menu.href}
+                  href={menu.href}
+                  title={menu.title}
+                  aria-current={active ? "page" : undefined}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHoveredItem(menu.href)}
+                  onFocus={() => setHoveredItem(menu.href)}
+                  onBlur={() => setHoveredItem(null)}
+                  className={`relative whitespace-nowrap rounded-full px-3.5 py-2 text-[14px] font-semibold outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-blue-500/60 xl:px-4 ${
+                    kaca
+                      ? active ? "text-white" : "text-white/75 hover:text-white"
+                      : active ? "text-[#0b1b4d]" : "text-[#0b1b4d]/75 hover:text-[#0b1b4d]"
+                  }`}
+                >
+                  <AnimatePresence>
+                    {isHovered && (
                       <motion.span
-                        layoutId="nav-aktif"
-                        transition={spring}
-                        className="absolute inset-0 rounded-full bg-white shadow-[0_6px_14px_-6px_rgba(11,27,77,.45)]"
+                        layoutId="nav-hover"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ ...spring, opacity: { duration: 0.15 } }}
+                        className={`absolute inset-0 rounded-full ${kaca ? "bg-white/10" : "bg-white/50"}`}
                       />
                     )}
-                    <span className="relative z-10">{menu.label ?? menu.title}</span>
-                  </Link>
-                );
-              })}
-
-              {tampilkanLogin && (
-                <Link
-                  href="/admin/login"
-                  className="group ml-0.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#050b24] px-5 py-2.5 text-[14px] font-semibold text-white outline-none transition hover:bg-blue-600 focus-visible:ring-2 focus-visible:ring-blue-700/60"
-                >
-                  Login
-                  <ArrowRight size={14} className="transition group-hover:translate-x-0.5" />
+                  </AnimatePresence>
+                  {active && (
+                    <motion.span
+                      layoutId="nav-aktif"
+                      transition={spring}
+                      className={`absolute inset-0 rounded-full ${kaca ? "bg-white/15" : "bg-white/80 shadow-[0_6px_14px_-8px_rgba(11,27,77,.5)]"}`}
+                    />
+                  )}
+                  <span className="relative z-10">{menu.label ?? menu.title}</span>
                 </Link>
-              )}
-            </nav>
+              );
+            })}
+          </nav>
 
-            {/* ===== Layar kecil: Login + tombol menu ===== */}
-            <div className={`ml-auto flex items-center gap-2 ${kelasBurger}`}>
-              {tampilkanLogin && (
-                <Link
-                  href="/admin/login"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2.5 text-[13px] font-semibold text-blue-900 outline-none transition hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-white/60"
-                >
-                  <LogIn size={15} />
-                  Login
-                </Link>
-              )}
-              <button
-                type="button"
-                onClick={() => setOpen((v) => !v)}
-                aria-label={open ? "Tutup menu" : "Buka menu"}
-                aria-expanded={open}
-                aria-controls="menu-ponsel"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white outline-none transition hover:bg-white/20 focus-visible:ring-2 focus-visible:ring-white/60"
+          {/* ===== Kanan: Login + tombol menu ===== */}
+          <div className="ml-auto flex items-center gap-2">
+            {tampilkanLogin && (
+              <Link
+                href="/admin/login"
+                className={`group inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[14px] font-semibold text-white outline-none transition duration-300 focus-visible:ring-2 focus-visible:ring-blue-400/70 ${
+                  kaca ? "bg-blue-600 hover:bg-blue-500" : "bg-[#0b1b4d] hover:bg-blue-600"
+                }`}
               >
-                {open ? <X size={19} /> : <Menu size={19} />}
-              </button>
-            </div>
-          </div>
-
-          {/* ===== Panel menu untuk layar kecil ===== */}
-          <AnimatePresence>
-            {open && (
-              <motion.nav
-                id="menu-ponsel"
-                key="menu-ponsel"
-                aria-label="Menu utama"
-                initial={{ opacity: 0, y: -10, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.98 }}
-                transition={{ duration: 0.24, ease: smooth }}
-                className={`absolute inset-x-0 top-full mt-2 origin-top rounded-[1.75rem] border border-white/10 bg-[#050b24]/90 p-2 shadow-[0_28px_60px_-24px_rgba(2,6,23,.9)] backdrop-blur-2xl ${kelasBurger}`}
-              >
-                <ul className="grid gap-1 sm:grid-cols-2">
-                  {allMenus.map((menu) => {
-                    const Icon = menu.icon;
-                    const active = isActive(menu.href);
-                    return (
-                      <li key={menu.href}>
-                        <Link
-                          href={menu.href}
-                          aria-current={active ? "page" : undefined}
-                          className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[14px] font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-white/50 ${
-                            active ? "bg-white text-[#0b1b4d]" : "text-white/75 hover:bg-white/10 hover:text-white"
-                          }`}
-                        >
-                          <Icon size={17} className={active ? "text-blue-600" : "text-white/45"} />
-                          {menu.title}
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-                <p className="px-4 pb-2 pt-3 text-[11px] font-medium text-white/40">Tahun Pelajaran {pengaturan.tahun_pelajaran}</p>
-              </motion.nav>
+                Login
+                <ArrowRight size={14} className="hidden transition group-hover:translate-x-0.5 sm:block" />
+              </Link>
             )}
-          </AnimatePresence>
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-label={open ? "Tutup menu" : "Buka menu"}
+              aria-expanded={open}
+              aria-controls="menu-ponsel"
+              className={`flex h-10 w-10 items-center justify-center rounded-full outline-none transition focus-visible:ring-2 focus-visible:ring-blue-400/70 ${kelasBurger} ${
+                kaca ? "text-white hover:bg-white/15" : "text-[#0b1b4d] hover:bg-white/60"
+              }`}
+            >
+              {open ? <X size={20} /> : <Menu size={20} />}
+            </button>
+          </div>
         </div>
+
+        {/* ===== Panel menu untuk layar kecil ===== */}
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              id="menu-ponsel"
+              key="menu-ponsel"
+              aria-label="Menu utama"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: smooth }}
+              className={`absolute inset-x-0 top-full border-b border-white/10 bg-[#16245c]/90 shadow-[0_28px_60px_-24px_rgba(6,15,51,.9)] backdrop-blur-2xl ${kelasBurger}`}
+            >
+              <ul className="mx-auto grid max-w-[1360px] gap-1 p-3 sm:grid-cols-2 sm:px-6">
+                {allMenus.map((menu) => {
+                  const Icon = menu.icon;
+                  const active = isActive(menu.href);
+                  return (
+                    <li key={menu.href}>
+                      <Link
+                        href={menu.href}
+                        aria-current={active ? "page" : undefined}
+                        className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-[14px] font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-white/50 ${
+                          active ? "bg-white/15 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
+                        }`}
+                      >
+                        <Icon size={17} className={active ? "text-blue-200" : "text-white/45"} />
+                        {menu.title}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mx-auto max-w-[1360px] px-7 pb-3 text-[11px] font-medium text-white/40 sm:px-9">
+                Tahun Pelajaran {pengaturan.tahun_pelajaran}
+              </p>
+            </motion.nav>
+          )}
+        </AnimatePresence>
       </header>
     </MotionConfig>
   );

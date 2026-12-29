@@ -18,11 +18,11 @@ export default function AppLayout({ children, pengaturan, isAdmin, isBk = false,
   return (
     <div className="flex min-h-screen flex-col ">
       <Navbar pengaturan={pengaturan} isAdmin={isAdmin} isBk={isBk} isPrestasi={isPrestasi} sudahLogin={sudahLogin} panelHref={panelHref} />
-      <main className="w-full flex-1 px-4 pb-6 pt-24 sm:px-6 sm:pt-28 lg:px-8 lg:pb-8 print:p-0">
+      <main className="w-full flex-1 px-4 pb-6 pt-24 sm:px-6 sm:pt-[6.5rem] lg:px-8 lg:pb-8 print:p-0">
         <div className="mx-auto w-full max-w-[1440px]">{children}</div>
       </main>
       <footer className="px-6 pb-6 text-center print:hidden text-[11px] uppercase tracking-[.18em] text-slate-400">
-        SISTEM INFORMASI {pengaturan.nama_sekolah}
+        SISTEM INFORMASI {pengaturan.nama_sekolah} · TAHUN PELAJARAN {pengaturan.tahun_pelajaran}
       </footer>
     </div>
   );

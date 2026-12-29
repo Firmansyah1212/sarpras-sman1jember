@@ -35,5 +35,5 @@ TAMBAHAN: Tema "Langit pagi" (Gaya A)
 - Warna biru mengikuti logo sekolah (kobalt #0038f3, biru tua #091a50). Tema emas dan huruf serif dihapus. Tidak perlu install paket baru.
 - File yang berubah: tailwind.config.ts, app/globals.css, Navbar, DashHero, SectionHeading, ServiceTiles, kepala panel BK/Prestasi, halaman login.
 
-TAMBAHAN: Navbar melayang (fixed) berbentuk pil
-- Navbar.tsx, AppLayout.tsx (jarak atas konten), globals.css (scroll-padding untuk tautan #jadwal).
+TAMBAHAN: Navbar transparan yang berubah jadi kaca saat digulir
+- Navbar.tsx dan AppLayout.tsx. Di paling atas: hanya logo dan menu menempel di latar. Setelah digulir: bilah kaca biru.
