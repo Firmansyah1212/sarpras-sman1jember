@@ -57,3 +57,9 @@ Salin ke root proyek, timpa file lama.
 - app/globals.css : gaya .sel-trigger dan animasi panel.
 - 16 file yang memakai dropdown ikut diubah (hanya nama tag <select> menjadi <Select> dan satu baris import).
 Salin ke root proyek, timpa file lama.
+
+== Tanggal, jam, dan bulan baru ==
+- components/ui/PemilihWaktu.tsx (baru) : kalender, pemilih jam (roda jam dan menit), dan pemilih bulan bergaya kaca dengan animasi.
+- app/globals.css : animasi geser bulan.
+- 9 file yang memakai input tanggal/jam/bulan ikut diubah (nama tag dan satu baris import).
+Salin ke root proyek, timpa file lama.

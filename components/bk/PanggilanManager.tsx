@@ -1,5 +1,6 @@
 "use client";
 
+import { Jam, Tanggal } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -168,8 +169,8 @@ function KotakTahap({
         </>
       ) : (
         <div className="mt-2.5 space-y-2">
-          <input type="date" aria-label="Tanggal panggilan" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={fieldClass} />
-          <input type="time" aria-label="Jam panggilan (opsional)" value={jam} onChange={(e) => setJam(e.target.value)} className={fieldClass} />
+          <Tanggal aria-label="Tanggal panggilan" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={fieldClass} />
+          <Jam aria-label="Jam panggilan (opsional)" value={jam} onChange={(e) => setJam(e.target.value)} className={fieldClass} />
           <div className="flex gap-1.5">
             <button
               type="button"

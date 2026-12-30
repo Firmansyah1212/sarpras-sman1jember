@@ -1,5 +1,6 @@
 "use client";
 
+import { Tanggal } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
@@ -172,7 +173,7 @@ function StartModal({ onClose }: { onClose: () => void }) {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label htmlFor="tgl" className="text-xs font-semibold text-slate-600">Tanggal *</label>
-            <input id="tgl" required type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={fieldClass} />
+            <Tanggal id="tgl" required value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={fieldClass} />
           </div>
           <div>
             <label htmlFor="lingkup" className="text-xs font-semibold text-slate-600">Lingkup</label>

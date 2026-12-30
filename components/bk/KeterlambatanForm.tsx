@@ -1,5 +1,6 @@
 "use client";
 
+import { Jam, Tanggal } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
@@ -211,13 +212,13 @@ export default function KeterlambatanForm({ kelasList, riwayat }: Props) {
               <label htmlFor="tanggal" className={labelClass}>
                 Tanggal
               </label>
-              <input id="tanggal" type="date" required value={tanggal} max={tanggal ? tanggalLokal() : undefined} onChange={(e) => setTanggal(e.target.value)} className={inputClass} />
+              <Tanggal id="tanggal" required value={tanggal} max={tanggal ? tanggalLokal() : undefined} onChange={(e) => setTanggal(e.target.value)} className={inputClass} />
             </div>
             <div>
               <label htmlFor="jam" className={labelClass}>
                 Jam datang
               </label>
-              <input id="jam" type="time" required value={jam} onChange={(e) => setJam(e.target.value)} className={inputClass} />
+              <Jam id="jam" required value={jam} onChange={(e) => setJam(e.target.value)} className={inputClass} />
             </div>
           </div>
 

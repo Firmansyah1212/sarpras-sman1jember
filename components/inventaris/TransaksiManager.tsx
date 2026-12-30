@@ -1,5 +1,6 @@
 "use client";
 
+import { Tanggal } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -181,7 +182,7 @@ export default function TransaksiManager({ jenis, barang, riwayat, defaultBarang
           </div>
           <div>
             <label className={labelClass} htmlFor="tanggal">Tanggal *</label>
-            <input id="tanggal" required type="date" value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={fieldClass} />
+            <Tanggal id="tanggal" required value={tanggal} onChange={(e) => setTanggal(e.target.value)} className={fieldClass} />
           </div>
         </div>
 

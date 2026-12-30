@@ -1,5 +1,6 @@
 "use client";
 
+import { Bulan } from "@/components/ui/PemilihWaktu";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarX2, ChevronDown, ChevronLeft, ChevronRight, Download, Printer } from "lucide-react";
@@ -45,8 +46,8 @@ export default function RekapView({ rekap }: { rekap: RekapBulan }) {
           <Link href={`/admin/bk/rekap?bulan=${geserBulan(ym, -1)}`} aria-label="Bulan sebelumnya" className={navBtn}>
             <ChevronLeft size={16} />
           </Link>
-          <input
-            type="month"
+          <Bulan
+            required
             value={ym}
             onChange={(e) => e.target.value && router.push(`/admin/bk/rekap?bulan=${e.target.value}`)}
             aria-label="Pilih bulan"

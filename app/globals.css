@@ -68,3 +68,8 @@ input:focus, select:focus, textarea:focus, .sel-trigger:focus-visible, .sel-trig
 .sel-panel { transform-origin: top center; animation: sel-pop .18s cubic-bezier(.2,.8,.2,1); }
 .sel-panel.sel-naik { transform-origin: bottom center; animation-name: sel-pop-naik; }
 @media (prefers-reduced-motion: reduce) { .sel-panel { animation: none; } }
+@keyframes kal-geser { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes kal-geser-balik { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+.kal-geser { animation: kal-geser .22s cubic-bezier(.2,.8,.2,1); }
+.kal-geser-balik { animation: kal-geser-balik .22s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { .kal-geser, .kal-geser-balik { animation: none; } }

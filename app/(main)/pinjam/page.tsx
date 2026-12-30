@@ -1,5 +1,6 @@
 'use client';
 
+import { Jam, Tanggal } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import { useState } from 'react';
 import {
@@ -423,8 +424,7 @@ export default function FormPeminjaman() {
                   <label htmlFor="tanggal" className={labelClass}>
                     Tanggal <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="date"
+                  <Tanggal
                     id="tanggal"
                     name="tanggal"
                     value={formData.tanggal}
@@ -437,8 +437,7 @@ export default function FormPeminjaman() {
                   <label htmlFor="jam_mulai" className={labelClass}>
                     Jam mulai <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="time"
+                  <Jam
                     id="jam_mulai"
                     name="jam_mulai"
                     value={formData.jam_mulai}
@@ -451,8 +450,7 @@ export default function FormPeminjaman() {
                   <label htmlFor="jam_selesai" className={labelClass}>
                     Jam selesai <span className="text-rose-500">*</span>
                   </label>
-                  <input
-                    type="time"
+                  <Jam
                     id="jam_selesai"
                     name="jam_selesai"
                     value={formData.jam_selesai}

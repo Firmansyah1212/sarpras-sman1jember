@@ -1,5 +1,6 @@
 "use client";
 
+import { Jam, Tanggal } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -119,17 +120,17 @@ export default function EditDialog({ item, onSave, onClose }: Props) {
 
         <div>
           <label className={label}>Tanggal</label>
-          <input type="date" name="tanggal" defaultValue={item.tanggal ?? ""} required className={field} />
+          <Tanggal name="tanggal" defaultValue={item.tanggal ?? ""} required className={field} />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={label}>Jam mulai</label>
-            <input type="time" name="jam_mulai" defaultValue={item.jam_mulai?.slice(0, 5) ?? ""} required className={field} />
+            <Jam name="jam_mulai" defaultValue={item.jam_mulai?.slice(0, 5) ?? ""} required className={field} />
           </div>
           <div>
             <label className={label}>Jam selesai</label>
-            <input type="time" name="jam_selesai" defaultValue={item.jam_selesai?.slice(0, 5) ?? ""} required className={field} />
+            <Jam name="jam_selesai" defaultValue={item.jam_selesai?.slice(0, 5) ?? ""} required className={field} />
           </div>
         </div>
 

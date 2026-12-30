@@ -1,5 +1,6 @@
 "use client";
 
+import { Bulan } from "@/components/ui/PemilihWaktu";
 import Select from "@/components/ui/Select";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -55,8 +56,8 @@ export default function PrestasiRekap({ data, semesterList, tahunList }: Props) 
               <Link href={`/admin/prestasi/rekap?mode=bulan&bulan=${geserBulan(kunci, -1)}`} aria-label="Bulan sebelumnya" className={navBtn}>
                 <ChevronLeft size={16} />
               </Link>
-              <input
-                type="month"
+              <Bulan
+                required
                 value={kunci}
                 onChange={(e) => e.target.value && router.push(`/admin/prestasi/rekap?mode=bulan&bulan=${e.target.value}`)}
                 aria-label="Pilih bulan"

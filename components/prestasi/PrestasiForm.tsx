@@ -1,5 +1,6 @@
 "use client";
 
+import { Tanggal } from "@/components/ui/PemilihWaktu";
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, Save, Trash2, XCircle } from "lucide-react";
@@ -214,7 +215,7 @@ export default function PrestasiForm({ awal }: { awal?: PrestasiItem }) {
             <label htmlFor="tanggal" className={labelClass}>
               Tanggal lomba
             </label>
-            <input id="tanggal" type="date" required value={f.tanggal_lomba} max={tanggalLokal()} onChange={ubah("tanggal_lomba")} className={inputClass} />
+            <Tanggal id="tanggal" required value={f.tanggal_lomba} max={tanggalLokal()} onChange={ubah("tanggal_lomba")} className={inputClass} />
           </div>
         </div>
 
