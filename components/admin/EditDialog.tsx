@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import Modal from "./Modal";
@@ -69,7 +70,7 @@ export default function EditDialog({ item, onSave, onClose }: Props) {
 
         <div>
           <label className={label}>Ruangan / tempat dipinjam</label>
-          <select name="ruangan" defaultValue={item.ruangan ?? ""} required className={field}>
+          <Select name="ruangan" defaultValue={item.ruangan ?? ""} required className={field}>
             <option value="">Pilih tempat</option>
 
             <optgroup label="Fasilitas">
@@ -113,7 +114,7 @@ export default function EditDialog({ item, onSave, onClose }: Props) {
               <option>XII IPS 1</option>
               <option>XII IPS 2</option>
             </optgroup>
-          </select>
+          </Select>
         </div>
 
         <div>

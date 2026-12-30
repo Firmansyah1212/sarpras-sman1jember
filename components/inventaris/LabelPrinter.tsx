@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useMemo, useState } from "react";
 import { Printer, Search } from "lucide-react";
 import { KATEGORI_LABEL, type Barang, type KategoriBarang } from "@/lib/inventaris-config";
@@ -65,7 +66,7 @@ export default function LabelPrinter({ barang, sekolah, initialIds }: Props) {
               className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
             />
           </div>
-          <select
+          <Select
             value={kategori}
             onChange={(e) => setKategori(e.target.value as "semua" | KategoriBarang)}
             className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
@@ -73,7 +74,7 @@ export default function LabelPrinter({ barang, sekolah, initialIds }: Props) {
             <option value="semua">Semua kategori</option>
             <option value="inventaris">{KATEGORI_LABEL.inventaris}</option>
             <option value="habis_pakai">{KATEGORI_LABEL.habis_pakai}</option>
-          </select>
+          </Select>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2">

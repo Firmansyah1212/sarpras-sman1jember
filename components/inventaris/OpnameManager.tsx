@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -175,11 +176,11 @@ function StartModal({ onClose }: { onClose: () => void }) {
           </div>
           <div>
             <label htmlFor="lingkup" className="text-xs font-semibold text-slate-600">Lingkup</label>
-            <select id="lingkup" value={lingkup} onChange={(e) => setLingkup(e.target.value as LingkupOpname)} className={fieldClass}>
+            <Select id="lingkup" value={lingkup} onChange={(e) => setLingkup(e.target.value as LingkupOpname)} className={fieldClass}>
               {(Object.keys(LINGKUP_LABEL) as LingkupOpname[]).map((k) => (
                 <option key={k} value={k}>{LINGKUP_LABEL[k]}</option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

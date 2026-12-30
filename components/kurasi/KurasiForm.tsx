@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { Fragment, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -89,14 +90,14 @@ function SpecField({
       </label>
 
       {spec.type === "select" ? (
-        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cls}>
+        <Select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={cls}>
           <option value="">Pilih...</option>
           {spec.options?.map((o) => (
             <option key={o} value={o}>
               {o}
             </option>
           ))}
-        </select>
+        </Select>
       ) : spec.type === "textarea" ? (
         <textarea id={id} rows={3} maxLength={spec.max} value={value} placeholder={spec.placeholder} onChange={(e) => onChange(e.target.value)} className={`${cls} resize-none`} />
       ) : (

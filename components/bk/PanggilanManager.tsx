@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarPlus, CheckCircle2, Loader2, PhoneOff, Printer, Trash2, TriangleAlert, XCircle } from "lucide-react";
@@ -97,7 +98,7 @@ function KotakTahap({
           {formatTanggal(p.tanggal)}
           {p.jam && <span className="font-normal text-slate-400"> · {p.jam}</span>}
         </p>
-        <select
+        <Select
           aria-label={`Status kehadiran tahap ${tahap}`}
           value={nilai}
           disabled={isPending}
@@ -107,7 +108,7 @@ function KotakTahap({
           <option value="">Terjadwal</option>
           <option value="ya">Orang tua hadir</option>
           <option value="tidak">Tidak hadir</option>
-        </select>
+        </Select>
         <div className="mt-2 flex items-center gap-1.5">
           <a
             href={`/admin/bk/surat/${p.id}`}
@@ -202,7 +203,7 @@ export default function PanggilanManager({ semester, semesterOptions, items }: P
           <p className="text-xs font-semibold text-blue-600">Semester</p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{labelSemester(semester)}</h2>
         </div>
-        <select
+        <Select
           aria-label="Pilih semester"
           value={semester}
           onChange={(e) => router.push(`/admin/bk/panggilan?semester=${encodeURIComponent(e.target.value)}`)}
@@ -213,7 +214,7 @@ export default function PanggilanManager({ semester, semesterOptions, items }: P
               {labelSemester(s)}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <BkStatStrip

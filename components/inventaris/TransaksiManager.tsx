@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, PackageMinus, PackagePlus, Search, XCircle } from "lucide-react";
@@ -132,7 +133,7 @@ export default function TransaksiManager({ jenis, barang, riwayat, defaultBarang
 
         <div>
           <label className={labelClass} htmlFor="barang">Barang *</label>
-          <select id="barang" required value={barangId} onChange={(e) => setBarangId(e.target.value)} className={fieldClass}>
+          <Select id="barang" required value={barangId} onChange={(e) => setBarangId(e.target.value)} className={fieldClass}>
             <option value="">{barang.length === 0 ? "Belum ada barang" : "Pilih barang..."}</option>
             {(["inventaris", "habis_pakai"] as const).map(
               (k) =>
@@ -146,7 +147,7 @@ export default function TransaksiManager({ jenis, barang, riwayat, defaultBarang
                   </optgroup>
                 )
             )}
-          </select>
+          </Select>
           {barang.length === 0 && (
             <p className="mt-1.5 text-xs text-slate-500">Tambahkan barang dulu di menu Data Barang.</p>
           )}

@@ -1,5 +1,6 @@
 'use client';
 
+import Select from "@/components/ui/Select";
 import { useState } from 'react';
 import {
   ArrowRight,
@@ -339,7 +340,7 @@ export default function FormPeminjaman() {
                   <label htmlFor="kelas" className={labelClass}>
                     Kelas yang dipinjam <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <Select
                     id="kelas"
                     name="kelas"
                     value={formData.kelas}
@@ -377,14 +378,14 @@ export default function FormPeminjaman() {
                       <option value="XII IPS 1">XII IPS 1</option>
                       <option value="XII IPS 2">XII IPS 2</option>
                     </optgroup>
-                  </select>
+                  </Select>
                 </div>
               ) : (
                 <div>
                   <label htmlFor="ruangan" className={labelClass}>
                     Ruangan <span className="text-rose-500">*</span>
                   </label>
-                  <select
+                  <Select
                     id="ruangan"
                     name="ruangan"
                     value={formData.ruangan}
@@ -401,7 +402,7 @@ export default function FormPeminjaman() {
                     <option value="Lab Komputer 3">Lab Komputer 3</option>
                     <option value="Lapangan">Lapangan</option>
                     <option value="Ruang Rapat">Ruang Rapat</option>
-                  </select>
+                  </Select>
                 </div>
               )}
             </section>

@@ -1,5 +1,6 @@
 'use client';
 
+import Select from '@/components/ui/Select';
 import { useMemo, useState } from 'react';
 import {
   Search,
@@ -7,7 +8,6 @@ import {
   Clock3,
   MapPin,
   SlidersHorizontal,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   FileText,
@@ -151,22 +151,20 @@ export default function DaftarClient({ data }: { data: Peminjaman[] }) {
             </div>
             <div className="relative">
               <MapPin className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <select value={filterRuangan} onChange={(event) => { setFilterRuangan(event.target.value); setCurrentPage(1); }} aria-label="Filter ruangan" className={`${kolom} pl-10 pr-9`}>
+              <Select value={filterRuangan} onChange={(event) => { setFilterRuangan(event.target.value); setCurrentPage(1); }} aria-label="Filter ruangan" className={`${kolom} pl-10 pr-9`}>
                 <option value="">Semua ruangan</option>
                 {rooms.map((room) => <option key={room} value={room}>{room}</option>)}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+              </Select>
             </div>
             <div className="relative">
               <SlidersHorizontal className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <select value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value); setCurrentPage(1); }} aria-label="Filter status" className={`${kolom} pl-10 pr-9`}>
+              <Select value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value); setCurrentPage(1); }} aria-label="Filter status" className={`${kolom} pl-10 pr-9`}>
                 <option value="">Semua status</option>
                 <option value="menunggu">Menunggu</option>
                 <option value="disetujui">Disetujui</option>
                 <option value="ditolak">Ditolak</option>
                 <option value="selesai">Selesai</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+              </Select>
             </div>
             <button onClick={resetFilters} disabled={!adaFilter} className="h-11 rounded-xl border border-[#d3dcee] bg-white/80 px-4 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40">Reset</button>
           </div>

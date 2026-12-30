@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -298,7 +299,7 @@ export default function PrestasiImpor() {
                           {b.tingkat ? (
                             <span className={`text-[13px] text-slate-600 ${redup ? "opacity-60" : ""}`}>{TINGKAT_LIST.find((t) => t.value === b.tingkat)?.label}</span>
                           ) : (
-                            <select
+                            <Select
                               aria-label={`Tingkat baris ${b.baris}`}
                               value=""
                               onChange={(e) => e.target.value && ubah(i, { tingkat: e.target.value as Tingkat })}
@@ -310,12 +311,12 @@ export default function PrestasiImpor() {
                                   {t.label}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           )}
                         </td>
                         <td className={`px-3 py-3 text-[13px] text-slate-600 ${redup ? "opacity-60" : ""}`}>{b.capaian ? labelCapaian(b.capaian) : "-"}</td>
                         <td className="px-3 py-3">
-                          <select
+                          <Select
                             aria-label={`Bidang baris ${b.baris}`}
                             value={b.bidang}
                             disabled={b.guru}
@@ -324,7 +325,7 @@ export default function PrestasiImpor() {
                           >
                             <option value="akademik">Akademik</option>
                             <option value="non_akademik">Non-akademik</option>
-                          </select>
+                          </Select>
                         </td>
                         <td className="py-3 pl-3 pr-5 sm:pr-6">
                           {b.guru ? (

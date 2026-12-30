@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CalendarX2, ChevronLeft, ChevronRight, Download, Printer } from "lucide-react";
@@ -66,7 +67,7 @@ export default function PrestasiRekap({ data, semesterList, tahunList }: Props) 
               </Link>
             </div>
           ) : mode === "semester" ? (
-            <select
+            <Select
               value={kunci}
               onChange={(e) => router.push(urlSemester(e.target.value))}
               aria-label="Pilih semester"
@@ -77,9 +78,9 @@ export default function PrestasiRekap({ data, semesterList, tahunList }: Props) 
                   {labelSemester(s)}
                 </option>
               ))}
-            </select>
+            </Select>
           ) : (
-            <select
+            <Select
               value={kunci}
               onChange={(e) => router.push(`/admin/prestasi/rekap?mode=tahun&tahun=${encodeURIComponent(e.target.value)}`)}
               aria-label="Pilih tahun"
@@ -99,7 +100,7 @@ export default function PrestasiRekap({ data, semesterList, tahunList }: Props) 
                   </option>
                 ))}
               </optgroup>
-            </select>
+            </Select>
           )}
         </div>
 

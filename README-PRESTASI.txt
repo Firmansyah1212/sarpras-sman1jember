@@ -51,3 +51,9 @@ PERBAIKAN: components/ui/stat-util.ts (baru) menampung fungsi bantu kartu angka.
 - app/(main)/daftar/DaftarClient.tsx : kartu angka yang bisa diklik untuk menyaring status, filter kaca, daftar bergaya kartu (blok tanggal, garis status, chip ruangan), pagination dan detail baru.
 - components/ui/KartuStat.tsx : ditambah dukungan kartu yang bisa diklik (onKlik/aktif).
 Salin ke root proyek, timpa file lama.
+
+== Dropdown baru (semua <select>) ==
+- components/ui/Select.tsx (baru) : pengganti <select> dengan panel kaca beranimasi, bisa keyboard, ada kolom cari untuk daftar panjang.
+- app/globals.css : gaya .sel-trigger dan animasi panel.
+- 16 file yang memakai dropdown ikut diubah (hanya nama tag <select> menjadi <Select> dan satu baris import).
+Salin ke root proyek, timpa file lama.

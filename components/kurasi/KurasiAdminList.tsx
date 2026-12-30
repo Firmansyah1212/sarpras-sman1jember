@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Download, Search } from "lucide-react";
@@ -91,7 +92,7 @@ export default function KurasiAdminList({ items }: { items: KurasiListItem[] }) 
             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
           />
         </div>
-        <select
+        <Select
           value={status}
           onChange={(e) => setStatus(e.target.value as "semua" | StatusKurasi)}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
@@ -102,7 +103,7 @@ export default function KurasiAdminList({ items }: { items: KurasiListItem[] }) 
               {STATUS_LABEL[s]}
             </option>
           ))}
-        </select>
+        </Select>
         <button
           type="button"
           onClick={exportCsv}

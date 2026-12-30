@@ -1,5 +1,6 @@
 'use client';
 
+import Select from "@/components/ui/Select";
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -182,7 +183,7 @@ export default function PengaturanForm({ initial }: { initial: Pengaturan }) {
             <CalendarDays size={15} className="text-blue-600" /> Tahun Pelajaran
           </label>
           <div className="mt-2 flex items-center gap-3">
-            <select
+            <Select
               id="tahun_mulai"
               name="tahun_mulai"
               value={tahunMulai}
@@ -194,7 +195,7 @@ export default function PengaturanForm({ initial }: { initial: Pengaturan }) {
                   {y}
                 </option>
               ))}
-            </select>
+            </Select>
             <span className="text-sm font-semibold text-slate-500">
               / {tahunMulai + 1}
             </span>

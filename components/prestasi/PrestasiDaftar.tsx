@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -111,21 +112,21 @@ export default function PrestasiDaftar({ semester, semesterList, items }: Props)
               className={`${inputClass} !mt-0 pl-10`}
             />
           </div>
-          <select value={semester} onChange={(e) => router.push(`/admin/prestasi/daftar?semester=${encodeURIComponent(e.target.value)}`)} aria-label="Semester" className={`${inputClass} !mt-0`}>
+          <Select value={semester} onChange={(e) => router.push(`/admin/prestasi/daftar?semester=${encodeURIComponent(e.target.value)}`)} aria-label="Semester" className={`${inputClass} !mt-0`}>
             {semesterList.map((s) => (
               <option key={s} value={s}>
                 {labelSemester(s)}
               </option>
             ))}
-          </select>
-          <select value={tingkat} onChange={(e) => setTingkat(e.target.value)} aria-label="Tingkat" className={`${inputClass} !mt-0`}>
+          </Select>
+          <Select value={tingkat} onChange={(e) => setTingkat(e.target.value)} aria-label="Tingkat" className={`${inputClass} !mt-0`}>
             <option value="">Semua tingkat</option>
             {TINGKAT_LIST.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <div className="grid w-full grid-cols-3 gap-1 rounded-2xl bg-slate-200/60 p-1 sm:inline-grid sm:w-auto">
           {filterBidang.map((b) => (

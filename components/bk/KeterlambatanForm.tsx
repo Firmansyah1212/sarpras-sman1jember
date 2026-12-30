@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -131,14 +132,14 @@ export default function KeterlambatanForm({ kelasList, riwayat }: Props) {
                   <label htmlFor="kelas" className={labelClass}>
                     Kelas
                   </label>
-                  <select id="kelas" value={kelas} onChange={(e) => setKelas(e.target.value)} className={inputClass}>
+                  <Select id="kelas" value={kelas} onChange={(e) => setKelas(e.target.value)} className={inputClass}>
                     <option value="">Semua</option>
                     {kelasList.map((k) => (
                       <option key={k} value={k}>
                         {k}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label htmlFor="cari" className={labelClass}>

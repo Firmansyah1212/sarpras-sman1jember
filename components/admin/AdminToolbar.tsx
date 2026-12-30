@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import AdminDatePicker from "./AdminDatePicker";
 import { ArrowUpDown, RotateCw, Search, X } from "lucide-react";
 import { URUT_LABEL, type UrutPeminjaman } from "@/lib/paginate";
@@ -82,12 +83,12 @@ export default function AdminToolbar({
 
       {/* Baris 2: tempat, tanggal, urutan */}
       <div className="grid gap-2.5 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
-        <select value={ruangan} onChange={(e) => setRuangan(e.target.value)} className={`${control} lg:w-48`} aria-label="Filter tempat">
+        <Select value={ruangan} onChange={(e) => setRuangan(e.target.value)} className={`${control} lg:w-48`} aria-label="Filter tempat">
           <option value="">Semua tempat</option>
           {RUANGAN.map((r) => (
             <option key={r}>{r}</option>
           ))}
-        </select>
+        </Select>
 
         <div className="lg:w-56">
           <AdminDatePicker value={tanggal} onChange={setTanggal} marks={marks} />
@@ -95,13 +96,13 @@ export default function AdminToolbar({
 
         <label className="relative lg:w-56">
           <ArrowUpDown size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <select value={urut} onChange={(e) => setUrut(e.target.value as UrutPeminjaman)} className={`${control} w-full pl-9`} aria-label="Urutkan">
+          <Select value={urut} onChange={(e) => setUrut(e.target.value as UrutPeminjaman)} className={`${control} w-full pl-9`} aria-label="Urutkan">
             {(Object.keys(URUT_LABEL) as UrutPeminjaman[]).map((k) => (
               <option key={k} value={k}>
                 {URUT_LABEL[k]}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
 
         <div className="flex items-center justify-end gap-2 sm:col-span-2 lg:ml-auto">

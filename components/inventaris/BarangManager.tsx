@@ -1,5 +1,6 @@
 "use client";
 
+import Select from "@/components/ui/Select";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -96,7 +97,7 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
           />
         </div>
 
-        <select
+        <Select
           value={kategori}
           onChange={(e) => setKategori(e.target.value as "semua" | KategoriBarang)}
           className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
@@ -104,7 +105,7 @@ export default function BarangManager({ barang }: { barang: Barang[] }) {
           <option value="semua">Semua kategori</option>
           <option value="inventaris">{KATEGORI_LABEL.inventaris}</option>
           <option value="habis_pakai">{KATEGORI_LABEL.habis_pakai}</option>
-        </select>
+        </Select>
 
         <button
           type="button"
