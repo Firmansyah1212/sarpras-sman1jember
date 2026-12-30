@@ -34,6 +34,8 @@ export interface ItemKartuStat {
   persen?: number; // 0-100: tampilkan batang porsi dan lencana
   pil?: string; // teks lencana khusus (menggantikan persen)
   href?: string;
+  onKlik?: () => void; // kartu jadi tombol penyaring
+  aktif?: boolean; // tampilan terpilih untuk tombol penyaring
   sorot?: boolean; // angka diberi warna peringatan
   utama?: boolean; // kartu biru yang lebih lebar
 }
@@ -194,11 +196,23 @@ export default function KartuStat({ items, className = "" }: { items: ItemKartuS
         );
 
         const kelas = it.utama
-          ? `relative block overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 p-6 text-white shadow-[0_24px_50px_-24px_rgba(0,56,243,.8)] ${span}`
-          : `relative block overflow-hidden rounded-3xl border border-white bg-white/75 p-4 shadow-[0_14px_40px_-24px_rgba(11,27,77,.4)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_22px_44px_-24px_rgba(11,27,77,.45)] sm:p-6 ${span}`;
+          ? `relative block overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-blue-900 p-6 text-white shadow-[0_24px_50px_-24px_rgba(0,56,243,.8)] ${span} ${
+              it.aktif ? "ring-4 ring-blue-300/70" : ""
+            }`
+          : `relative block overflow-hidden rounded-3xl border border-white bg-white/75 p-4 shadow-[0_14px_40px_-24px_rgba(11,27,77,.4)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-white/90 hover:shadow-[0_22px_44px_-24px_rgba(11,27,77,.45)] sm:p-6 ${span} ${
+              it.aktif ? "bg-white ring-2 ring-blue-500" : ""
+            }`;
+        const fokus = "outline-none focus-visible:ring-4 focus-visible:ring-blue-500/25";
 
+        if (it.onKlik) {
+          return (
+            <button key={`${it.label}-${i}`} type="button" onClick={it.onKlik} aria-pressed={!!it.aktif} className={`${kelas} w-full text-left ${fokus}`}>
+              {isi}
+            </button>
+          );
+        }
         return it.href ? (
-          <Link key={`${it.label}-${i}`} href={it.href} className={`${kelas} outline-none focus-visible:ring-4 focus-visible:ring-blue-500/25`}>
+          <Link key={`${it.label}-${i}`} href={it.href} className={`${kelas} ${fokus}`}>
             {isi}
           </Link>
         ) : (

@@ -3,18 +3,17 @@
 import { useMemo, useState } from 'react';
 import {
   Search,
-  Eye,
   X,
-  CalendarDays,
   Clock3,
   MapPin,
-  ClipboardList,
   SlidersHorizontal,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   FileText,
+  User,
 } from 'lucide-react';
+import KartuStat from '@/components/ui/KartuStat';
 
 type Peminjaman = {
   id: string | number;
@@ -30,20 +29,36 @@ type Peminjaman = {
   [key: string]: any;
 };
 
-const statusStyles: Record<string, string> = {
-  menunggu: 'border-amber-200 bg-amber-50 text-amber-700',
-  disetujui: 'border-emerald-200 bg-emerald-50 text-emerald-700',
-  ditolak: 'border-rose-200 bg-rose-50 text-rose-700',
-  selesai: 'border-slate-200 bg-slate-100 text-slate-600',
+const gaya: Record<string, { pil: string; titik: string; garis: string; blok: string }> = {
+  menunggu: { pil: 'border-amber-200 bg-amber-50 text-amber-700', titik: 'bg-amber-500', garis: 'bg-amber-400', blok: 'bg-amber-50 text-amber-700' },
+  disetujui: { pil: 'border-emerald-200 bg-emerald-50 text-emerald-700', titik: 'bg-emerald-500', garis: 'bg-emerald-500', blok: 'bg-emerald-50 text-emerald-700' },
+  ditolak: { pil: 'border-rose-200 bg-rose-50 text-rose-700', titik: 'bg-rose-500', garis: 'bg-rose-500', blok: 'bg-rose-50 text-rose-700' },
+  selesai: { pil: 'border-slate-200 bg-slate-100 text-slate-600', titik: 'bg-slate-400', garis: 'bg-slate-300', blok: 'bg-slate-100 text-slate-600' },
 };
+const gayaDasar = { pil: 'border-slate-200 bg-slate-50 text-slate-600', titik: 'bg-slate-400', garis: 'bg-slate-300', blok: 'bg-slate-100 text-slate-600' };
+const ambilGaya = (status?: string | null) => gaya[(status || '').toLowerCase()] || gayaDasar;
 
 function StatusBadge({ status }: { status?: string | null }) {
   const value = (status || 'belum ada status').toLowerCase();
+  const g = ambilGaya(status);
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${statusStyles[value] || 'border-slate-200 bg-slate-50 text-slate-600'}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${value === 'disetujui' ? 'bg-emerald-500' : value === 'ditolak' ? 'bg-rose-500' : value === 'menunggu' ? 'bg-amber-500' : 'bg-slate-400'}`} />
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-semibold capitalize ${g.pil}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${g.titik}`} />
       {value}
     </span>
+  );
+}
+
+function BlokTanggal({ value, status }: { value?: string | null; status?: string | null }) {
+  const d = value ? new Date(`${value}T00:00:00`) : null;
+  const ok = d && !Number.isNaN(d.getTime());
+  return (
+    <div className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl ${ambilGaya(status).blok}`}>
+      <span className="text-[10px] font-semibold uppercase leading-none tracking-wide opacity-80">
+        {ok ? new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(d!) : '-'}
+      </span>
+      <span className="mt-0.5 text-xl font-bold leading-none tabular-nums">{ok ? d!.getDate() : '-'}</span>
+    </div>
   );
 }
 
@@ -100,63 +115,51 @@ export default function DaftarClient({ data }: { data: Peminjaman[] }) {
     setCurrentPage(1);
   };
 
+  const hitung = (st: string) => data.filter((d) => (d.status || '').toLowerCase() === st).length;
+  const pilih = (st: string) => { setFilterStatus((now) => (now === st ? '' : st)); setCurrentPage(1); };
+  const stats = [
+    { label: 'Total pengajuan', nilai: data.length, catatan: 'Semua status', ikon: 'total' as const, nada: 'blue' as const, utama: true, onKlik: () => { setFilterStatus(''); setCurrentPage(1); }, aktif: filterStatus === '' },
+    { label: 'Menunggu', nilai: hitung('menunggu'), catatan: 'Belum diproses', ikon: 'menunggu' as const, nada: 'amber' as const, persen: data.length ? Math.round((hitung('menunggu') / data.length) * 100) : 0, onKlik: () => pilih('menunggu'), aktif: filterStatus === 'menunggu' },
+    { label: 'Disetujui', nilai: hitung('disetujui'), catatan: 'Siap dipakai', ikon: 'disetujui' as const, nada: 'emerald' as const, persen: data.length ? Math.round((hitung('disetujui') / data.length) * 100) : 0, onKlik: () => pilih('disetujui'), aktif: filterStatus === 'disetujui' },
+    { label: 'Ditolak', nilai: hitung('ditolak'), catatan: 'Tidak disetujui', ikon: 'ditolak' as const, nada: 'rose' as const, persen: data.length ? Math.round((hitung('ditolak') / data.length) * 100) : 0, onKlik: () => pilih('ditolak'), aktif: filterStatus === 'ditolak' },
+  ];
+  const kolom = 'h-11 w-full appearance-none rounded-xl border border-[#d3dcee] bg-white/80 text-sm text-slate-700 outline-none transition focus:border-[#5a84ff] focus:bg-white focus:ring-4 focus:ring-blue-500/15';
+  const adaFilter = Boolean(search || filterRuangan || filterStatus);
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            <ClipboardList size={13} /> Data peminjaman
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Daftar Peminjaman</h1>
-          <p className="mt-1 text-sm text-slate-500">Pantau pengajuan peminjaman sarana dan prasarana sekolah.</p>
-        </div>
-        <div className="flex items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-sm sm:self-auto">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-700"><ClipboardList size={16} /></div>
-          <div>
-            <p className="text-[11px] font-medium text-slate-500">Data ditemukan</p>
-            <p className="text-lg font-bold leading-5 text-slate-900 tabular-nums">{filtered.length}<span className="ml-1 text-xs font-medium text-slate-400">/ {data.length}</span></p>
-          </div>
-        </div>
+      <div className="flex flex-col gap-1">
+        <h1 className="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Daftar Peminjaman</h1>
+        <p className="text-sm text-slate-600">Pantau pengajuan peminjaman sarana dan prasarana sekolah. Pilih kartu di bawah untuk menyaring.</p>
       </div>
 
-      <section className="overflow-hidden rounded-[26px] border border-slate-200/80 bg-white shadow-[0_16px_48px_rgba(15,23,42,0.06)]">
-        <div className="border-b border-slate-100 p-4 sm:p-5">
-          <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-800">
-            <SlidersHorizontal size={16} className="text-slate-400" />
-            Cari dan filter data
-          </div>
-          <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(170px,220px)_minmax(150px,190px)_auto]">
+      <KartuStat items={stats} />
+
+      <section className="overflow-hidden rounded-3xl border border-white bg-white/75 shadow-[0_18px_50px_-28px_rgba(11,27,77,.45)] backdrop-blur-md">
+        <div className="border-b border-[#dde5f3] p-4 sm:p-5">
+          <div className="grid gap-3 md:grid-cols-[minmax(220px,1fr)_minmax(170px,230px)_minmax(150px,190px)_auto]">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
               <input
                 type="search"
                 placeholder="Cari nama, asal, ruangan..."
                 aria-label="Cari peminjaman"
-                className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
+                className={`${kolom} pl-10 pr-3 placeholder:text-slate-400`}
                 value={search}
                 onChange={(event) => { setSearch(event.target.value); setCurrentPage(1); }}
               />
             </div>
             <div className="relative">
               <MapPin className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
-              <select
-                value={filterRuangan}
-                onChange={(event) => { setFilterRuangan(event.target.value); setCurrentPage(1); }}
-                aria-label="Filter ruangan"
-                className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 pl-10 pr-9 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
-              >
+              <select value={filterRuangan} onChange={(event) => { setFilterRuangan(event.target.value); setCurrentPage(1); }} aria-label="Filter ruangan" className={`${kolom} pl-10 pr-9`}>
                 <option value="">Semua ruangan</option>
                 {rooms.map((room) => <option key={room} value={room}>{room}</option>)}
               </select>
               <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
             </div>
             <div className="relative">
-              <select
-                value={filterStatus}
-                onChange={(event) => { setFilterStatus(event.target.value); setCurrentPage(1); }}
-                aria-label="Filter status"
-                className="h-11 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 pr-9 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-500/10"
-              >
+              <SlidersHorizontal className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+              <select value={filterStatus} onChange={(event) => { setFilterStatus(event.target.value); setCurrentPage(1); }} aria-label="Filter status" className={`${kolom} pl-10 pr-9`}>
                 <option value="">Semua status</option>
                 <option value="menunggu">Menunggu</option>
                 <option value="disetujui">Disetujui</option>
@@ -165,95 +168,68 @@ export default function DaftarClient({ data }: { data: Peminjaman[] }) {
               </select>
               <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
             </div>
-            <button onClick={resetFilters} className="h-11 rounded-xl border border-slate-200 px-4 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50">Reset</button>
+            <button onClick={resetFilters} disabled={!adaFilter} className="h-11 rounded-xl border border-[#d3dcee] bg-white/80 px-4 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-40">Reset</button>
           </div>
+          <p className="mt-3 text-xs text-slate-500">
+            Menampilkan <strong className="font-semibold text-slate-800">{filtered.length}</strong> dari {data.length} pengajuan
+          </p>
         </div>
 
-        <div className="hidden overflow-x-auto lg:block">
-          <table className="w-full min-w-[1000px] border-collapse text-left text-sm">
-            <thead>
-              <tr className="bg-slate-50/90 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
-                <th className="w-16 px-5 py-4 text-center">No.</th>
-                <th className="px-5 py-4">Peminjam</th>
-                <th className="px-4 py-4">Asal pemohon</th>
-                <th className="px-4 py-4">Tempat</th>
-                <th className="px-4 py-4">Tanggal</th>
-                <th className="px-4 py-4">Waktu</th>
-                <th className="px-4 py-4">Status</th>
-                <th className="px-5 py-4 text-right"> </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {paginatedData.map((item, index) => (
-                <tr key={item.id} className="group transition-colors hover:bg-blue-50/35">
-                  <td className="px-5 py-4 text-center">
-                    <span className="inline-flex h-8 min-w-8 items-center justify-center rounded-full bg-slate-100 px-2 text-xs font-semibold tabular-nums text-slate-500">{startIndex + index + 1}</span>
-                  </td>
-                  <td className="px-5 py-4">
-                    <div className="max-w-[220px] truncate font-semibold text-slate-800" title={item.nama || ''}>{item.nama || '-'}</div>
-                    <div className="mt-1 max-w-[220px] truncate text-xs text-slate-400" title={item.keperluan || ''}>{item.keperluan || 'Tidak ada keterangan'}</div>
-                  </td>
-                  <td className="px-4 py-4 text-slate-600">{item.kelas || '-'}</td>
-                  <td className="px-4 py-4">
-                    <span className="inline-flex max-w-[180px] items-center gap-1.5 truncate rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-medium text-slate-700"><MapPin size={12} className="shrink-0 text-slate-400" />{item.ruangan || '-'}</span>
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-4 text-slate-600">{formatDate(item.tanggal)}</td>
-                  <td className="whitespace-nowrap px-4 py-4 text-slate-600"><span className="inline-flex items-center gap-1.5"><Clock3 size={13} className="text-slate-400" />{formatTime(item.jam_mulai)}–{formatTime(item.jam_selesai)}</span></td>
-                  <td className="px-4 py-4"><StatusBadge status={item.status} /></td>
-                  <td className="px-5 py-4 text-right">
-                    <button onClick={() => setSelected(item)} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700">
-                      <Eye size={14} /> Detail
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="divide-y divide-slate-100 lg:hidden">
+        <ul className="divide-y divide-[#e6ecf7]">
           {paginatedData.map((item, index) => (
-            <article key={item.id} className="p-4 transition-colors hover:bg-slate-50/70 sm:p-5">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 px-2 text-xs font-semibold tabular-nums text-slate-500">{startIndex + index + 1}</span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-sm font-semibold text-slate-900">{item.nama || '-'}</h3>
-                  <p className="mt-1 truncate text-xs text-slate-500">{item.kelas || 'Asal pemohon tidak tersedia'}</p>
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => setSelected(item)}
+                aria-label={`Lihat detail peminjaman ${item.nama || ''}`}
+                className="group relative flex w-full flex-col gap-3 px-4 py-4 text-left outline-none transition hover:bg-blue-50/60 focus-visible:bg-blue-50/80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500/40 sm:px-6 lg:grid lg:grid-cols-[3.5rem_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)_7.5rem_1.5rem] lg:items-center lg:gap-5"
+              >
+                <span className={`absolute inset-y-3 left-0 w-1 rounded-r-full ${ambilGaya(item.status).garis}`} aria-hidden />
+                <div className="flex items-start gap-3 lg:contents">
+                  <BlokTanggal value={item.tanggal} status={item.status} />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate text-sm font-bold text-slate-900" title={item.nama || ''}>{item.nama || '-'}</span>
+                      <span className="shrink-0 text-[11px] tabular-nums text-slate-400">#{startIndex + index + 1}</span>
+                    </div>
+                    <p className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-slate-500"><User size={12} className="shrink-0" />{item.kelas || 'Asal pemohon tidak tersedia'}</p>
+                    <p className="mt-1 truncate text-xs text-slate-400" title={item.keperluan || ''}>{item.keperluan || 'Tidak ada keterangan'}</p>
+                  </div>
+                  <div className="lg:hidden"><StatusBadge status={item.status} /></div>
                 </div>
-                <StatusBadge status={item.status} />
-              </div>
-              <div className="mt-4 grid grid-cols-2 gap-x-3 gap-y-3 text-xs">
-                <div className="min-w-0"><p className="mb-1 text-slate-400">Tempat</p><p className="flex items-center gap-1.5 truncate font-medium text-slate-700"><MapPin size={13} className="shrink-0 text-slate-400" />{item.ruangan || '-'}</p></div>
-                <div><p className="mb-1 text-slate-400">Tanggal</p><p className="flex items-center gap-1.5 font-medium text-slate-700"><CalendarDays size={13} className="text-slate-400" />{formatDate(item.tanggal)}</p></div>
-                <div className="col-span-2"><p className="mb-1 text-slate-400">Waktu</p><p className="flex items-center gap-1.5 font-medium text-slate-700"><Clock3 size={13} className="text-slate-400" />{formatTime(item.jam_mulai)}–{formatTime(item.jam_selesai)}</p></div>
-              </div>
-              <button onClick={() => setSelected(item)} className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"><Eye size={14} /> Lihat detail</button>
-            </article>
+                <div className="flex flex-wrap items-center gap-2 pl-[4.25rem] lg:contents lg:pl-0">
+                  <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-lg bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-800 lg:justify-self-start">
+                    <MapPin size={12} className="shrink-0 text-blue-500" />{item.ruangan || '-'}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium text-slate-600">
+                    <Clock3 size={13} className="text-slate-400" />{formatTime(item.jam_mulai)}–{formatTime(item.jam_selesai)}
+                    <span className="text-slate-300 lg:hidden">·</span>
+                    <span className="text-slate-400 lg:hidden">{formatDate(item.tanggal)}</span>
+                  </span>
+                  <span className="hidden lg:block lg:justify-self-start"><StatusBadge status={item.status} /></span>
+                  <ChevronRight size={16} className="ml-auto hidden text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 lg:block" />
+                </div>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
 
         {filtered.length === 0 && (
           <div className="px-5 py-14 text-center">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><Search size={21} /></div>
-            <p className="mt-3 text-sm font-semibold text-slate-700">Data tidak ditemukan</p>
-            <p className="mt-1 text-xs text-slate-400">Coba ubah kata kunci atau filter pencarian.</p>
-            <button onClick={resetFilters} className="mt-4 text-xs font-semibold text-blue-700 hover:text-blue-800">Hapus semua filter</button>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-500"><Search size={22} /></div>
+            <p className="mt-3 text-sm font-semibold text-slate-800">Tidak ada pengajuan yang cocok</p>
+            <p className="mt-1 text-xs text-slate-500">Ubah kata kunci atau filter, atau tampilkan semua data.</p>
+            <button onClick={resetFilters} className="mt-4 rounded-full bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700">Tampilkan semua</button>
           </div>
         )}
-        <div className="flex flex-col gap-1 border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="text-xs text-slate-500">
-              Menampilkan <strong className="font-semibold text-slate-800">{firstItem}–{lastItem}</strong> dari <strong className="font-semibold text-slate-800">{filtered.length}</strong> data
-              <span className="ml-1 text-slate-400">(total {data.length} pengajuan)</span>
-            </div>
-            {totalPages > 1 && (
+
+        <div className="flex flex-col gap-3 border-t border-[#dde5f3] bg-white/50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="text-xs text-slate-500">
+            Data <strong className="font-semibold text-slate-800">{firstItem}–{lastItem}</strong> dari <strong className="font-semibold text-slate-800">{filtered.length}</strong>
+          </div>
+          {totalPages > 1 && (
             <div className="flex flex-wrap items-center gap-1.5" aria-label="Navigasi halaman daftar peminjaman">
-              <button
-                type="button"
-                onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-                disabled={safePage <= 1}
-                className="inline-flex h-9 items-center gap-1 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-35"
-              >
+              <button type="button" onClick={() => setCurrentPage((page) => Math.max(1, page - 1))} disabled={safePage <= 1} className="inline-flex h-9 items-center gap-1 rounded-full border border-[#d3dcee] bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-35">
                 <ChevronLeft size={14} /> Sebelumnya
               </button>
               {Array.from({ length: totalPages }, (_, index) => index + 1)
@@ -261,35 +237,24 @@ export default function DaftarClient({ data }: { data: Peminjaman[] }) {
                 .map((page, index, pages) => (
                   <span key={page} className="contents">
                     {index > 0 && page - pages[index - 1] > 1 && <span className="px-1 text-xs text-slate-400">…</span>}
-                    <button
-                      type="button"
-                      onClick={() => setCurrentPage(page)}
-                      aria-current={page === safePage ? 'page' : undefined}
-                      aria-label={`Halaman ${page}`}
-                      className={`h-9 min-w-9 rounded-full px-3 text-xs font-semibold tabular-nums transition ${page === safePage ? 'bg-slate-900 text-white shadow-sm' : 'border border-transparent text-slate-500 hover:border-slate-200 hover:bg-white hover:text-slate-900'}`}
-                    >
+                    <button type="button" onClick={() => setCurrentPage(page)} aria-current={page === safePage ? 'page' : undefined} aria-label={`Halaman ${page}`}
+                      className={`h-9 min-w-9 rounded-full px-3 text-xs font-semibold tabular-nums transition ${page === safePage ? 'bg-blue-600 text-white shadow-[0_8px_18px_-8px_rgba(0,56,243,.8)]' : 'text-slate-500 hover:bg-white hover:text-blue-700'}`}>
                       {page}
                     </button>
                   </span>
                 ))}
-              <button
-                type="button"
-                onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-                disabled={safePage >= totalPages}
-                className="inline-flex h-9 items-center gap-1 rounded-full border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-35"
-              >
+              <button type="button" onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))} disabled={safePage >= totalPages} className="inline-flex h-9 items-center gap-1 rounded-full border border-[#d3dcee] bg-white px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-300 hover:text-blue-700 disabled:cursor-not-allowed disabled:opacity-35">
                 Berikutnya <ChevronRight size={14} />
               </button>
             </div>
-            )}
-          </div>
+          )}
         </div>
       </section>
 
       {selected && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-slate-950/45 p-3 backdrop-blur-[3px] sm:p-5" onClick={() => setSelected(null)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="detail-title" className="my-auto w-full max-w-xl overflow-hidden rounded-2xl border border-white/70 bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-start justify-between border-b border-slate-100 px-5 py-5 sm:px-6">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-[#060f33]/55 p-3 backdrop-blur-sm sm:p-5" onClick={() => setSelected(null)}>
+          <div role="dialog" aria-modal="true" aria-labelledby="detail-title" className="my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-white/70 bg-white shadow-[0_30px_80px_-20px_rgba(6,15,51,.6)]" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-start justify-between border-b border-slate-100 bg-gradient-to-br from-blue-50 to-white px-5 py-5 sm:px-6">
               <div>
                 <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-blue-700"><FileText size={13} /> Rincian pengajuan</div>
                 <h2 id="detail-title" className="text-lg font-bold text-slate-900">Detail Peminjaman</h2>
@@ -311,7 +276,7 @@ export default function DaftarClient({ data }: { data: Peminjaman[] }) {
                 <div><p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-rose-600">Alasan penolakan</p><div className="rounded-xl border border-rose-100 bg-rose-50 p-4 text-sm leading-6 text-rose-700">{selected.alasan_penolakan}</div></div>
               )}
             </div>
-            <div className="flex justify-end border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6"><button onClick={() => setSelected(null)} className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-slate-700">Tutup</button></div>
+            <div className="flex justify-end border-t border-slate-100 bg-slate-50/70 px-5 py-4 sm:px-6"><button onClick={() => setSelected(null)} className="rounded-xl bg-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-700">Tutup</button></div>
           </div>
         </div>
       )}

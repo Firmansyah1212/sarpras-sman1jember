@@ -46,3 +46,8 @@ TAMBAHAN: Kartu angka seragam di seluruh situs
 - components/dash/PrestasiStat.tsx dari paket sebelumnya sudah tidak dipakai: hapus bila ada di proyekmu.
 
 PERBAIKAN: components/ui/stat-util.ts (baru) menampung fungsi bantu kartu angka. Tanpa file ini panel BK error di server (Digest 724437414).
+
+== Halaman Daftar Peminjaman (/daftar) ==
+- app/(main)/daftar/DaftarClient.tsx : kartu angka yang bisa diklik untuk menyaring status, filter kaca, daftar bergaya kartu (blok tanggal, garis status, chip ruangan), pagination dan detail baru.
+- components/ui/KartuStat.tsx : ditambah dukungan kartu yang bisa diklik (onKlik/aktif).
+Salin ke root proyek, timpa file lama.
