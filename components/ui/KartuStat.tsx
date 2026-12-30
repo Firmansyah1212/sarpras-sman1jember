@@ -21,7 +21,8 @@ import {
 // Kartu angka yang dipakai di seluruh situs: ikon berwarna, angka besar yang menghitung naik,
 // dan (bila ada) batang porsi. Satu kartu boleh dijadikan "utama" (biru, lebih lebar).
 
-export type Nada = "slate" | "blue" | "sky" | "violet" | "amber" | "emerald" | "rose";
+import type { Nada } from "./stat-util";
+export type { Nada } from "./stat-util";
 export type KunciIkon = "total" | "menunggu" | "disetujui" | "ditolak" | "jadwal" | "akademik" | "nonAkademik" | "nasional" | "siswa" | "surat" | "piala" | "umum";
 
 export interface ItemKartuStat {
@@ -78,17 +79,6 @@ function tebakIkon(label: string): KunciIkon {
   if (/prestasi|juara|lomba/.test(l)) return "piala";
   if (/total|seluruh|semua|jumlah/.test(l)) return "total";
   return "umum";
-}
-
-// Menebak warna dari kelas titik lama, mis. "bg-amber-500"
-export function nadaDariKelas(kelas: string): Nada {
-  if (/amber|yellow|orange/.test(kelas)) return "amber";
-  if (/emerald|green|teal/.test(kelas)) return "emerald";
-  if (/rose|red|pink/.test(kelas)) return "rose";
-  if (/violet|purple|indigo/.test(kelas)) return "violet";
-  if (/sky|cyan/.test(kelas)) return "sky";
-  if (/blue/.test(kelas)) return "blue";
-  return "slate";
 }
 
 const DURASI_MS = 1100;

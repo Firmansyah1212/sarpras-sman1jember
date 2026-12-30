@@ -44,3 +44,5 @@ TAMBAHAN: Kotak statistik prestasi di beranda (desain baru)
 TAMBAHAN: Kartu angka seragam di seluruh situs
 - components/ui/KartuStat.tsx (baru) dipakai oleh StatStrip (beranda), AdminStats (admin), BkStatStrip (BK dan Prestasi), dan PrestasiBeranda. AdminAttention ("Perlu tindakan") ikut dimodernkan.
 - components/dash/PrestasiStat.tsx dari paket sebelumnya sudah tidak dipakai: hapus bila ada di proyekmu.
+
+PERBAIKAN: components/ui/stat-util.ts (baru) menampung fungsi bantu kartu angka. Tanpa file ini panel BK error di server (Digest 724437414).

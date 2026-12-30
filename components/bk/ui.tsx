@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import KartuStat, { nadaDariKelas } from "@/components/ui/KartuStat";
+import KartuStat from "@/components/ui/KartuStat";
+import { nadaDariKelas } from "@/components/ui/stat-util";
 
 // Potongan tampilan bersama untuk panel BK (gaya mengikuti dashboard).
 
