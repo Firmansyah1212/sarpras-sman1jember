@@ -46,7 +46,7 @@ type Dasar = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "type" | "
 
 /* ---------- Panel mengambang (portal) ---------- */
 
-function Panel({ jangkar, tutup, lebar, label, children, onKeyDown }: { jangkar: RefObject<HTMLElement | null>; tutup: (kembali: boolean) => void; lebar: number; label: string; children: ReactNode; onKeyDown?: (e: ReactKeyboardEvent) => void }) {
+function Panel({ jangkar, tutup, lebar, label, children, onKeyDown }: { jangkar: RefObject<HTMLElement>; tutup: (kembali: boolean) => void; lebar: number; label: string; children: ReactNode; onKeyDown?: (e: ReactKeyboardEvent) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ kiri: number; atas?: number; bawah?: number } | null>(null);
 
@@ -125,7 +125,7 @@ function useNilai(value: string | undefined, defaultValue: string | undefined, n
 
 function Rangka({ id, name, required, disabled, className = "", title, ariaLabel, nilai, teks, kosong, ikon, buka, setBuka, tombol, children }: {
   id?: string; name?: string; required?: boolean; disabled?: boolean; className?: string; title?: string; ariaLabel?: string;
-  nilai: string; teks: string; kosong: string; ikon: ReactNode; buka: boolean; setBuka: (b: boolean) => void; tombol: RefObject<HTMLButtonElement | null>; children: ReactNode;
+  nilai: string; teks: string; kosong: string; ikon: ReactNode; buka: boolean; setBuka: (b: boolean) => void; tombol: RefObject<HTMLButtonElement>; children: ReactNode;
 }) {
   return (
     <>
@@ -167,7 +167,7 @@ const tombolAksi = "rounded-lg px-2.5 py-1.5 text-xs font-semibold transition di
 /* ---------- Tanggal & Bulan ---------- */
 
 function Kalender({ jenis, nilai, min, max, wajib, pilih, tutup, jangkar, label }: {
-  jenis: "tanggal" | "bulan"; nilai: string; min?: string; max?: string; wajib?: boolean; pilih: (v: string) => void; tutup: (kembali: boolean) => void; jangkar: RefObject<HTMLElement | null>; label: string;
+  jenis: "tanggal" | "bulan"; nilai: string; min?: string; max?: string; wajib?: boolean; pilih: (v: string) => void; tutup: (kembali: boolean) => void; jangkar: RefObject<HTMLElement>; label: string;
 }) {
   const nowD = hariIni();
   const terpilih = urai(nilai);
@@ -363,7 +363,7 @@ export function Bulan(props: Dasar) {
 
 /* ---------- Jam ---------- */
 
-function RodaJam({ nilai, min, max, wajib, pilih, tutup, jangkar }: { nilai: string; min?: string; max?: string; wajib?: boolean; pilih: (v: string) => void; tutup: (kembali: boolean) => void; jangkar: RefObject<HTMLElement | null> }) {
+function RodaJam({ nilai, min, max, wajib, pilih, tutup, jangkar }: { nilai: string; min?: string; max?: string; wajib?: boolean; pilih: (v: string) => void; tutup: (kembali: boolean) => void; jangkar: RefObject<HTMLElement> }) {
   const [jj, mm] = /^(\d{2}):(\d{2})/.test(nilai) ? [Number(nilai.slice(0, 2)), Number(nilai.slice(3, 5))] : [null, null];
   const refJam = useRef<HTMLDivElement>(null);
   const refMenit = useRef<HTMLDivElement>(null);
@@ -405,7 +405,7 @@ function RodaJam({ nilai, min, max, wajib, pilih, tutup, jangkar }: { nilai: str
     }
   };
 
-  const kolom = (judul: string, ref: RefObject<HTMLDivElement | null>, jumlah: number, aktif: number | null, klik: (i: number) => void, boleh: (i: number) => boolean) => (
+  const kolom = (judul: string, ref: RefObject<HTMLDivElement>, jumlah: number, aktif: number | null, klik: (i: number) => void, boleh: (i: number) => boolean) => (
     <div className="min-w-0 flex-1">
       <p className="pb-1.5 text-center text-[11px] font-semibold text-slate-400">{judul}</p>
       <div ref={ref} className="relative h-52 snap-y overflow-y-auto overscroll-contain rounded-2xl bg-slate-50/80 p-1.5" role="listbox" aria-label={judul}>
