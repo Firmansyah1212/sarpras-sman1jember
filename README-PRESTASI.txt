@@ -40,3 +40,7 @@ TAMBAHAN: Navbar transparan yang berubah jadi kaca saat digulir
 
 TAMBAHAN: Kotak statistik prestasi di beranda (desain baru)
 - components/dash/PrestasiStat.tsx (baru) dan PrestasiBeranda.tsx: kartu total biru dengan angka besar, tiga kartu lain berikon dengan batang porsi dan angka yang menghitung naik saat terlihat.
+
+TAMBAHAN: Kartu angka seragam di seluruh situs
+- components/ui/KartuStat.tsx (baru) dipakai oleh StatStrip (beranda), AdminStats (admin), BkStatStrip (BK dan Prestasi), dan PrestasiBeranda. AdminAttention ("Perlu tindakan") ikut dimodernkan.
+- components/dash/PrestasiStat.tsx dari paket sebelumnya sudah tidak dipakai: hapus bila ada di proyekmu.

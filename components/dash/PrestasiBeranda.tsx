@@ -2,18 +2,18 @@ import { Trophy } from "lucide-react";
 import type { BerandaPrestasi } from "@/lib/prestasi";
 import SectionHeading from "./SectionHeading";
 import PrestasiSlider from "./PrestasiSlider";
-import PrestasiStat, { type ItemStat } from "./PrestasiStat";
+import KartuStat, { type ItemKartuStat } from "@/components/ui/KartuStat";
 
 // Tampilan (tanpa akses data) supaya mudah dipratinjau
 export function PrestasiBerandaView({ data }: { data: BerandaPrestasi }) {
   const { rekap } = data;
   const nasionalKeAtas = (rekap.perTingkat.find((t) => t.tingkat === "nasional")?.sel.total ?? 0) + (rekap.perTingkat.find((t) => t.tingkat === "internasional")?.sel.total ?? 0);
   const persen = (n: number) => (rekap.total > 0 ? Math.round((n / rekap.total) * 100) : 0);
-  const stats: ItemStat[] = [
-    { kunci: "total", label: "Total prestasi", nilai: rekap.total, persen: 100 },
-    { kunci: "akademik", label: "Akademik", nilai: rekap.akademik, persen: persen(rekap.akademik) },
-    { kunci: "nonAkademik", label: "Non-akademik", nilai: rekap.nonAkademik, persen: persen(rekap.nonAkademik) },
-    { kunci: "nasional", label: "Nasional & internasional", nilai: nasionalKeAtas, persen: persen(nasionalKeAtas) },
+  const stats: ItemKartuStat[] = [
+    { label: "Total prestasi", nilai: rekap.total, ikon: "piala", pil: `TA ${data.tahunAjaran}`, utama: true },
+    { label: "Akademik", nilai: rekap.akademik, ikon: "akademik", nada: "sky", persen: persen(rekap.akademik) },
+    { label: "Non-akademik", nilai: rekap.nonAkademik, ikon: "nonAkademik", nada: "violet", persen: persen(rekap.nonAkademik) },
+    { label: "Nasional & internasional", nilai: nasionalKeAtas, ikon: "nasional", nada: "amber", persen: persen(nasionalKeAtas) },
   ];
 
   return (
@@ -30,7 +30,7 @@ export function PrestasiBerandaView({ data }: { data: BerandaPrestasi }) {
         }
       />
 
-      <PrestasiStat items={stats} tahunAjaran={data.tahunAjaran} />
+      <KartuStat className="mb-6" items={stats} />
 
       <PrestasiSlider kartu={data.kartu} />
     </section>

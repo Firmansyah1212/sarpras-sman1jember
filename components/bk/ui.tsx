@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
+import KartuStat, { nadaDariKelas } from "@/components/ui/KartuStat";
 
 // Potongan tampilan bersama untuk panel BK (gaya mengikuti dashboard).
 
@@ -44,45 +44,25 @@ export interface StatItem {
   label: string;
   value: number | string;
   note: string;
-  dot: string; // kelas warna titik, mis. "bg-amber-500"
+  dot: string; // kelas warna lama, mis. "bg-amber-500": dipakai untuk menentukan warna kartu
   href?: string;
   highlight?: boolean; // angka diberi warna peringatan
 }
 
-// Satu baris angka ringkas, sama seperti StatStrip di dashboard
+// Deretan kartu angka, sama seperti di dashboard
 export function BkStatStrip({ items, className = "" }: { items: StatItem[]; className?: string }) {
-  const cols = items.length >= 5 ? "lg:grid-cols-5" : items.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3";
   return (
-    <div className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 ${cols} ${className}`}>
-      {items.map((s, i) => {
-        const isi = (
-          <>
-            <p className="flex items-center gap-2 text-xs font-medium text-slate-500">
-              <span className={`h-2 w-2 rounded-full ${s.dot}`} />
-              {s.label}
-            </p>
-            <p
-              className={`mt-3 font-display text-3xl font-semibold tabular-nums tracking-tight ${
-                s.highlight ? "text-amber-600" : "text-slate-900"
-              }`}
-            >
-              {typeof s.value === "number" ? s.value.toLocaleString("id-ID") : s.value}
-            </p>
-            <p className="mt-1 text-xs text-slate-400">{s.note}</p>
-          </>
-        );
-        const kelas = `block bg-white p-5 sm:p-6 ${i === items.length - 1 && items.length % 2 === 1 ? "col-span-2 lg:col-span-1" : ""}`;
-        return s.href ? (
-          <Link key={s.label} href={s.href} className={`${kelas} transition hover:bg-slate-50`}>
-            {isi}
-          </Link>
-        ) : (
-          <div key={s.label} className={kelas}>
-            {isi}
-          </div>
-        );
-      })}
-    </div>
+    <KartuStat
+      className={className}
+      items={items.map((s) => ({
+        label: s.label,
+        nilai: s.value,
+        catatan: s.note,
+        nada: nadaDariKelas(s.dot),
+        href: s.href,
+        sorot: s.highlight,
+      }))}
+    />
   );
 }
 

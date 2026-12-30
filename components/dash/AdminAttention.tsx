@@ -36,7 +36,7 @@ export default function AdminAttention({ menunggu, ringkasan }: { menunggu: numb
   const perluTindakan = items.filter((i) => i.count > 0).length;
 
   return (
-    <section aria-label="Perlu tindakan" className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
+    <section aria-label="Perlu tindakan" className="rounded-3xl border border-white bg-white/75 p-5 shadow-[0_14px_40px_-24px_rgba(11,27,77,.4)] backdrop-blur-md sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <h2 className="text-base font-semibold tracking-tight text-slate-900">Perlu tindakan</h2>
@@ -60,18 +60,18 @@ export default function AdminAttention({ menunggu, ringkasan }: { menunggu: numb
             <li key={it.label}>
               <Link
                 href={it.href}
-                className={`group flex h-full items-center gap-3 rounded-xl border p-3.5 transition hover:shadow-md ${
-                  on ? t.on : "border-slate-200 bg-slate-50/50 hover:bg-white"
+                className={`group flex h-full items-center gap-3 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-22px_rgba(11,27,77,.5)] ${
+                  on ? t.on : "border-white bg-white/60 hover:bg-white"
                 }`}
               >
-                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${on ? t.icon : "bg-slate-100 text-slate-400"}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${on ? t.icon : "bg-slate-100 text-slate-400"}`}>
                   <Icon size={17} />
                 </span>
                 <span className="min-w-0">
-                  <span className={`block font-display text-xl font-semibold leading-none tabular-nums ${on ? t.num : "text-slate-400"}`}>
+                  <span className={`block text-2xl font-bold leading-none tabular-nums tracking-tight ${on ? t.num : "text-slate-400"}`}>
                     {it.count}
                   </span>
-                  <span className="mt-1 block text-[11px] leading-tight text-slate-500">{it.label}</span>
+                  <span className="mt-1.5 block text-xs leading-tight text-slate-500">{it.label}</span>
                 </span>
               </Link>
             </li>
