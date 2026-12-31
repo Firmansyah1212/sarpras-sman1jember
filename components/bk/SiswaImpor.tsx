@@ -66,7 +66,7 @@ export default function SiswaImpor({ stat }: { stat: StatSiswa }) {
         {/* ---------- Impor ---------- */}
         <Panel
           title="Impor data siswa"
-          description="Unggah daftar peserta didik (.xlsx atau .csv) dengan kolom NIS, NAMA, dan Kelas. NISN dan JK opsional."
+          description="Unggah daftar peserta didik (.xlsx atau .csv) dengan kolom NIS dan NAMA. Kelas dibaca dari kolom Kelas atau dari judul (mis. DAFTAR HADIR KELAS XI HUM). NISN dan JK opsional."
         >
           <div className="space-y-4">
             <div className="flex items-start gap-3 rounded-xl bg-emerald-50 p-3.5 text-xs leading-relaxed text-emerald-800">

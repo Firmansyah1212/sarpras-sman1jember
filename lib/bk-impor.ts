@@ -155,6 +155,17 @@ function normalJk(v: string): 'L' | 'P' | null {
   return null;
 }
 
+// Mengambil nama kelas dari baris judul, mis. "DAFTAR HADIR KELAS XI HUM" -> "XI HUM".
+export function kelasDariJudul(barisAtas: string[][]): string {
+  for (const r of barisAtas) {
+    for (const c of r ?? []) {
+      const m = /\bkelas\s+((?:XII|XI|X)\b[^\n]*)/i.exec(rapikan(c));
+      if (m) return m[1].replace(/\s*(tahun|semester|hari|tanggal)\b.*$/i, '').trim().toUpperCase();
+    }
+  }
+  return '';
+}
+
 export function petakanSiswa(rows: string[][]): HasilBaca {
   const kosong = (error: string): HasilBaca => ({ data: [], dilewati: 0, duplikat: 0, kolomTerbaca: [], error });
 
@@ -162,13 +173,13 @@ export function petakanSiswa(rows: string[][]): HasilBaca {
   let hIdx = -1;
   for (let i = 0; i < Math.min(rows.length, 20); i++) {
     const h = (rows[i] ?? []).map(kecil);
-    if (h.includes('nis') && h.some((x) => x.startsWith('nama')) && h.some((x) => x === 'kelas' || x.startsWith('rombel'))) {
+    if (h.includes('nis') && h.some((x) => x.startsWith('nama'))) {
       hIdx = i;
       break;
     }
   }
   if (hIdx < 0) {
-    return kosong('Baris judul kolom tidak ditemukan. Berkas harus punya kolom NIS, NAMA, dan Kelas.');
+    return kosong('Baris judul kolom tidak ditemukan. Berkas harus punya kolom NIS dan NAMA.');
   }
 
   const header = rows[hIdx];
@@ -177,6 +188,12 @@ export function petakanSiswa(rows: string[][]): HasilBaca {
   const cNama = cariKolom(header, (h) => h.startsWith('nama'));
   const cJk = cariKolom(header, (h) => h === 'jk' || h === 'l/p' || h === 'jenis kelamin');
   const cKelas = cariKolom(header, (h) => h === 'kelas' || h.startsWith('rombel'));
+
+  // Daftar hadir per kelas tidak punya kolom Kelas; kelasnya tertulis di judul, mis. "DAFTAR HADIR KELAS XI HUM".
+  const kelasJudul = cKelas < 0 ? kelasDariJudul(rows.slice(0, hIdx)) : '';
+  if (cKelas < 0 && !kelasJudul) {
+    return kosong('Kelas tidak ditemukan. Tambahkan kolom Kelas, atau pastikan judul berkas memuat tulisan seperti "KELAS XI HUM".');
+  }
 
   const data = new Map<string, ImporRow>();
   let dilewati = 0;
@@ -188,7 +205,8 @@ export function petakanSiswa(rows: string[][]): HasilBaca {
 
     const nis = rapikan(r[cNis]);
     const nama = rapikan(r[cNama]);
-    const kelas = rapikan(r[cKelas]).toUpperCase();
+    if (!nis && !nama) continue; // baris sisa judul/nomor jam, bukan siswa
+    const kelas = cKelas >= 0 ? rapikan(r[cKelas]).toUpperCase() : kelasJudul;
     if (!nis || !nama || !kelas) {
       dilewati++;
       continue;
@@ -214,6 +232,7 @@ export function petakanSiswa(rows: string[][]): HasilBaca {
   ]
     .filter(([, c]) => (c as number) >= 0)
     .map(([n, c]) => `${n} (kolom "${rapikan(header[c as number])}")`);
+  if (cKelas < 0) kolomTerbaca.push(`Kelas (dari judul berkas: "${kelasJudul}")`);
 
   if (data.size === 0) return { ...kosong('Tidak ada baris siswa yang valid di berkas ini.'), dilewati };
   if (data.size > MAX_BARIS_IMPOR) {
