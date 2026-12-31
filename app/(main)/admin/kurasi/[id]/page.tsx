@@ -41,10 +41,10 @@ export default async function KurasiDetailPage({
           return (
             <div key={f.key} className="flex flex-col gap-0.5 py-2 sm:flex-row sm:gap-4">
               <dt className="shrink-0 text-xs text-slate-500 sm:w-52">{f.label}</dt>
-              <dd className="min-w-0 break-words text-sm font-medium text-slate-800">
+              <dd className="min-w-0 break-words [overflow-wrap:anywhere] text-sm font-medium text-slate-800">
                 {f.type === "url" && v !== "—" ? (
-                  <a href={v} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline">
-                    {v} <ExternalLink size={12} />
+                  <a href={v} target="_blank" rel="noopener noreferrer" className="break-all text-blue-600 hover:underline">
+                    {v} <ExternalLink size={12} className="inline align-[-1px]" />
                   </a>
                 ) : (
                   v
@@ -102,8 +102,8 @@ export default async function KurasiDetailPage({
                     {link && (
                       <p className="mt-1.5 break-words text-sm">
                         {isUrl(link) ? (
-                          <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-blue-600 hover:underline">
-                            {link} <ExternalLink size={12} />
+                          <a href={link} target="_blank" rel="noopener noreferrer" className="break-all text-blue-600 hover:underline">
+                            {link} <ExternalLink size={12} className="inline align-[-1px]" />
                           </a>
                         ) : (
                           <span className="text-slate-700">{link}</span>
