@@ -18,7 +18,7 @@ export default async function BkInputPage() {
     <div className="space-y-6">
       <BkHeader
         title="Catat Keterlambatan"
-        subtitle="Catat siswa yang terlambat. Panggilan orang tua mengikuti aturan 3x3 per semester."
+        subtitle="Catat siswa yang terlambat. Panggilan orang tua mengikuti aturan 3x3 per tahun ajaran (semester ganjil dan genap dijumlahkan)."
       />
 
       {ringkasan.error === null && (
@@ -26,7 +26,7 @@ export default async function BkInputPage() {
           items={[
             { label: "Hari ini", value: ringkasan.data.hariIni, note: "Siswa terlambat", dot: "bg-blue-500" },
             { label: "Bulan ini", value: ringkasan.data.bulanIni, note: "Total keterlambatan", dot: "bg-slate-400" },
-            { label: "Semester ini", value: ringkasan.data.semesterIni, note: labelSemester(ringkasan.data.semester), dot: "bg-indigo-500" },
+            { label: "Tahun ajaran ini", value: ringkasan.data.semesterIni, note: labelSemester(ringkasan.data.semester), dot: "bg-indigo-500" },
             {
               label: "Perlu dijadwalkan",
               value: ringkasan.data.perluPanggilan,

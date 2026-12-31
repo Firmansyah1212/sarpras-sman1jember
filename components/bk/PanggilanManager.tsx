@@ -201,11 +201,11 @@ export default function PanggilanManager({ semester, semesterOptions, items }: P
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-semibold text-blue-600">Semester</p>
+          <p className="text-xs font-semibold text-blue-600">Periode</p>
           <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{labelSemester(semester)}</h2>
         </div>
         <Select
-          aria-label="Pilih semester"
+          aria-label="Pilih tahun ajaran"
           value={semester}
           onChange={(e) => router.push(`/admin/bk/panggilan?semester=${encodeURIComponent(e.target.value)}`)}
           className="h-11 w-auto rounded-xl border border-slate-200 bg-white px-4 py-0 text-sm font-semibold text-slate-800 shadow-sm outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
@@ -220,7 +220,7 @@ export default function PanggilanManager({ semester, semesterOptions, items }: P
 
       <BkStatStrip
         items={[
-          { label: `Terlambat ${PER_TAHAP}x atau lebih`, value: items.length, note: "Siswa pada semester ini", dot: "bg-slate-400" },
+          { label: `Terlambat ${PER_TAHAP}x atau lebih`, value: items.length, note: "Siswa pada tahun ajaran ini", dot: "bg-slate-400" },
           { label: "Perlu dijadwalkan", value: perluJadwal, note: "Panggilan jatuh tempo", dot: "bg-amber-500", highlight: perluJadwal > 0 },
           { label: "Tindak lanjut", value: tindakLanjut, note: `Lebih dari ${PER_TAHAP * JUMLAH_TAHAP}x terlambat`, dot: "bg-rose-500" },
         ]}
@@ -242,7 +242,7 @@ export default function PanggilanManager({ semester, semesterOptions, items }: P
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-16 text-center">
           <PhoneOff size={26} className="mx-auto text-slate-300" />
           <p className="mt-3 text-sm font-medium text-slate-600">
-            Belum ada siswa yang mencapai {PER_TAHAP}x terlambat pada semester {labelSemester(semester)}
+            Belum ada siswa yang mencapai {PER_TAHAP}x terlambat pada {labelSemester(semester)}
           </p>
           <p className="mt-0.5 text-xs text-slate-400">Siswa akan muncul di sini otomatis saat terlambat ke-{PER_TAHAP}.</p>
         </div>
@@ -283,7 +283,7 @@ export default function PanggilanManager({ semester, semesterOptions, items }: P
                 {it.status.tindakLanjut && (
                   <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs leading-relaxed text-rose-700">
                     <TriangleAlert size={15} className="mt-0.5 shrink-0" />
-                    Terlambat lebih dari {PER_TAHAP * JUMLAH_TAHAP} kali pada semester ini. Perlu tindak lanjut di luar panggilan tahap 1–{JUMLAH_TAHAP} sesuai
+                    Terlambat lebih dari {PER_TAHAP * JUMLAH_TAHAP} kali pada tahun ajaran ini. Perlu tindak lanjut di luar panggilan tahap 1–{JUMLAH_TAHAP} sesuai
                     kebijakan sekolah.
                   </p>
                 )}

@@ -78,30 +78,34 @@ export function isValidJam(v: string): boolean {
 
 export const SEMESTER_RE = /^\d{4}\/\d{4}-[12]$/;
 
-// Juli-Desember = semester 1 (ganjil), Januari-Juni = semester 2 (genap).
-// "2026-12-15" -> "2026/2027-1"; "2027-03-01" -> "2026/2027-2"
+// Hitungan 3x3 berlaku untuk SATU TAHUN AJARAN penuh (Juli-Juni): keterlambatan semester
+// ganjil dan genap dijumlahkan, jadi hukumannya berlanjut dari ganjil ke genap.
+// Kunci periode tetap berbentuk "2026/2027-1" supaya data lama tetap terbaca;
+// "-1" kini berarti seluruh tahun ajaran (Jul-Jun). Kunci lama berakhiran "-2" (hanya
+// Jan-Jun) masih dikenali agar data lama tetap bisa dibuka.
+// "2026-12-15" -> "2026/2027-1"; "2027-03-01" -> "2026/2027-1"
 export function semesterDari(ymd: string): string {
   const y = Number(ymd.slice(0, 4));
   const m = Number(ymd.slice(5, 7));
-  return m >= 7 ? `${y}/${y + 1}-1` : `${y - 1}/${y}-2`;
+  return m >= 7 ? `${y}/${y + 1}-1` : `${y - 1}/${y}-1`;
 }
 
 export function labelSemester(key: string): string {
   const m = /^(\d{4}\/\d{4})-([12])$/.exec(key);
   if (!m) return key;
-  return `${m[2] === '1' ? 'Ganjil' : 'Genap'} ${m[1]}`;
+  return m[2] === '1' ? `Tahun ajaran ${m[1]}` : `Genap ${m[1]} (data lama)`;
 }
 
-// Rentang tanggal (inklusif) sebuah semester
+// Rentang tanggal (inklusif) sebuah periode
 export function rentangSemester(key: string): { awal: string; akhir: string } {
   const m = /^(\d{4})\/(\d{4})-([12])$/.exec(key);
   if (!m) return { awal: '1970-01-01', akhir: '1970-01-01' };
   return m[3] === '1'
-    ? { awal: `${m[1]}-07-01`, akhir: `${m[1]}-12-31` }
+    ? { awal: `${m[1]}-07-01`, akhir: `${m[2]}-06-30` }
     : { awal: `${m[2]}-01-01`, akhir: `${m[2]}-06-30` };
 }
 
-// Daftar semester dari yang terbaru ke belakang, mulai dari semester `dari`
+// Daftar tahun ajaran dari yang terbaru ke belakang, mulai dari `dari`
 export function daftarSemester(dari: string, jumlah = 6): string[] {
   const out: string[] = [];
   let key = dari;
@@ -110,7 +114,7 @@ export function daftarSemester(dari: string, jumlah = 6): string[] {
     const m = /^(\d{4})\/(\d{4})-([12])$/.exec(key);
     if (!m) break;
     const y = Number(m[1]);
-    key = m[3] === '2' ? `${y}/${y + 1}-1` : `${y - 1}/${y}-2`;
+    key = `${y - 1}/${y}-1`;
   }
   return out;
 }
@@ -162,7 +166,7 @@ export const hhmm = (t: string | null | undefined) => (t ?? '').slice(0, 5);
 // Aturan 3x3
 // ------------------------------------------------------------
 export interface StatusBK {
-  jumlah: number; // keterlambatan pada semester tsb
+  jumlah: number; // keterlambatan pada tahun ajaran tsb
   tahapJatuhTempo: number; // 0..3 : tahap panggilan yang sudah wajib dilakukan
   tahapBelumDipanggil: number[]; // tahap jatuh tempo yang belum dijadwalkan
   tindakLanjut: boolean; // lebih dari 9x

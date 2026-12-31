@@ -27,7 +27,7 @@ export default async function BkPanggilanPage({
     <div className="space-y-6">
       <BkHeader
         title="Panggilan Orang Tua"
-        subtitle="Aturan 3x3: setelah 3x, 6x, dan 9x terlambat dalam satu semester, orang tua dipanggil (tahap 1, 2, 3)."
+        subtitle="Aturan 3x3: setelah 3x, 6x, dan 9x terlambat dalam satu tahun ajaran (ganjil + genap), orang tua dipanggil (tahap 1, 2, 3)."
       />
       {data.error !== null ? (
         <BkAkses akses={{ status: "setup", error: data.error }} />

@@ -40,7 +40,7 @@ create index if not exists bk_siswa_kelas_idx on public.bk_siswa (kelas);
 create index if not exists bk_siswa_nama_idx on public.bk_siswa (lower(nama));
 
 -- 3. Catatan keterlambatan -----------------------------------
--- semester berbentuk "2026/2027-1" (1 = ganjil Jul-Des, 2 = genap Jan-Jun).
+-- semester berbentuk "2026/2027-1": sejak pembaruan, "-1" berarti SELURUH tahun ajaran (Jul-Jun), ganjil dan genap dijumlahkan.
 -- kelas = kelas siswa PADA SAAT kejadian (tetap benar walau siswa naik kelas).
 -- Satu siswa hanya bisa tercatat satu kali per tanggal.
 create table if not exists public.bk_keterlambatan (

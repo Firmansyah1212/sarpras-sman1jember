@@ -97,7 +97,7 @@ export default async function SuratPanggilanPage({
 
         <p className="mt-5 text-justify">
           Dengan hormat, berdasarkan catatan Bimbingan Konseling, putra/putri Bapak/Ibu tercatat terlambat datang ke
-          sekolah sebanyak <b>{keterlambatan.length} kali</b> pada semester {labelSemester(panggilan.semester)}, dengan
+          sekolah sebanyak <b>{keterlambatan.length} kali</b> pada {labelSemester(panggilan.semester)}, dengan
           rincian sebagai berikut:
         </p>
 

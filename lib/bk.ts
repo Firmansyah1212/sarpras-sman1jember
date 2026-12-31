@@ -163,7 +163,7 @@ export async function getRekapBulan(ym: string): Promise<Hasil<RekapBulan>> {
     const { awal, akhir } = rentangSemester(semester);
     const bulan = awalAkhirBulan(ym);
 
-    // Semua keterlambatan dalam semester: dipakai untuk hitungan bulan ini sekaligus hitungan 3x3 semester
+    // Semua keterlambatan dalam tahun ajaran: dipakai untuk hitungan bulan ini sekaligus hitungan 3x3 tahun ajaran
     const rows = await ambilSemua<any>((a, b) =>
       supabaseAdmin
         .from('bk_keterlambatan')
@@ -252,7 +252,7 @@ export interface DataPanggilan {
   items: PanggilanSiswa[];
 }
 
-// Siswa dengan minimal 3x terlambat pada semester tsb
+// Siswa dengan minimal 3x terlambat pada tahun ajaran tsb
 export async function getDataPanggilan(semester: string): Promise<Hasil<DataPanggilan>> {
   noStore();
   try {

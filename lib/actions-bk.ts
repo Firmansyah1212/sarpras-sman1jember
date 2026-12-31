@@ -177,7 +177,7 @@ export async function catatKeterlambatan(input: {
   const n = status.jumlah;
   const tahapBaru = n % PER_TAHAP === 0 && n <= PER_TAHAP * JUMLAH_TAHAP ? n / PER_TAHAP : null;
 
-  let pesan = `Tersimpan: ${siswa.nama} (${siswa.kelas}) terlambat pukul ${jam}. Ini keterlambatan ke-${n} pada semester ${labelSemester(semester)}.`;
+  let pesan = `Tersimpan: ${siswa.nama} (${siswa.kelas}) terlambat pukul ${jam}. Ini keterlambatan ke-${n} pada ${labelSemester(semester)}.`;
   if (status.tindakLanjut) {
     pesan += ' Sudah lebih dari 9 kali, perlu tindak lanjut.';
   } else if (tahapBaru) {
@@ -334,7 +334,7 @@ export async function imporSiswa(rows: ImporRow[], opsi: { nonaktifkan: boolean 
     if (aktifSekarang > 0 && akanNonaktif.length > aktifSekarang * 0.5) {
       return {
         success: false,
-        message: `Impor dibatalkan: ${akanNonaktif.length} dari ${aktifSekarang} siswa aktif akan dinonaktifkan. Kemungkinan berkas yang dipilih tidak lengkap atau salah. Tidak ada data yang diubah.`,
+        message: `Impor dibatalkan: ${akanNonaktif.length} dari ${aktifSekarang} siswa aktif akan dinonaktifkan. Kemungkinan berkas hanya berisi sebagian kelas. Kalau memang mengimpor per kelas atau per angkatan, hilangkan centang "Nonaktifkan siswa yang tidak ada di berkas" lalu coba lagi. Tidak ada data yang diubah.`,
       };
     }
   }

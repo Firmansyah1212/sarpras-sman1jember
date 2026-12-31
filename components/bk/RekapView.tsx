@@ -76,7 +76,7 @@ export default function RekapView({ rekap }: { rekap: RekapBulan }) {
         items={[
           { label: "Total keterlambatan", value: rekap.totalKejadian, note: labelBulan(ym), dot: "bg-blue-500" },
           { label: "Siswa terlambat", value: rekap.totalSiswa, note: "Siswa berbeda", dot: "bg-slate-400" },
-          { label: "Kelas terdampak", value: rekap.perKelas.length, note: `Semester ${labelSemester(rekap.semester)}`, dot: "bg-indigo-500" },
+          { label: "Kelas terdampak", value: rekap.perKelas.length, note: labelSemester(rekap.semester), dot: "bg-indigo-500" },
         ]}
       />
 
