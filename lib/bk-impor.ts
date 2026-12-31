@@ -166,75 +166,128 @@ export function kelasDariJudul(barisAtas: string[][]): string {
   return '';
 }
 
+interface PetaKolom {
+  nis: number;
+  nisn: number;
+  nama: number;
+  jk: number;
+  kelas: number;
+  header: string[];
+}
+
+function adalahHeader(r: string[]): boolean {
+  const h = r.map(kecil);
+  return h.includes('nis') && h.some((x) => x.startsWith('nama'));
+}
+
+function petaKolom(header: string[]): PetaKolom {
+  return {
+    nis: cariKolom(header, (h) => h === 'nis'),
+    nisn: cariKolom(header, (h) => h === 'nisn'),
+    nama: cariKolom(header, (h) => h.startsWith('nama')),
+    jk: cariKolom(header, (h) => h === 'jk' || h === 'l/p' || h === 'jenis kelamin'),
+    kelas: cariKolom(header, (h) => h === 'kelas' || h.startsWith('rombel')),
+    header,
+  };
+}
+
+// Mendukung dua bentuk berkas:
+//  1. satu tabel dengan kolom Kelas;
+//  2. daftar hadir per kelas, dengan judul "DAFTAR HADIR KELAS XI HUM" lalu tabel siswa.
+//     Beberapa kelas boleh ditumpuk dalam satu sheet: setiap judul kelas dan baris judul kolom
+//     yang muncul berikutnya memulai kelompok baru.
 export function petakanSiswa(rows: string[][]): HasilBaca {
   const kosong = (error: string): HasilBaca => ({ data: [], dilewati: 0, duplikat: 0, kolomTerbaca: [], error });
 
-  // Cari baris judul kolom (boleh ada judul laporan di atasnya)
-  let hIdx = -1;
-  for (let i = 0; i < Math.min(rows.length, 20); i++) {
-    const h = (rows[i] ?? []).map(kecil);
-    if (h.includes('nis') && h.some((x) => x.startsWith('nama'))) {
-      hIdx = i;
-      break;
-    }
-  }
-  if (hIdx < 0) {
+  if (!rows.slice(0, 20).some((r) => adalahHeader(r ?? []))) {
     return kosong('Baris judul kolom tidak ditemukan. Berkas harus punya kolom NIS dan NAMA.');
-  }
-
-  const header = rows[hIdx];
-  const cNis = cariKolom(header, (h) => h === 'nis');
-  const cNisn = cariKolom(header, (h) => h === 'nisn');
-  const cNama = cariKolom(header, (h) => h.startsWith('nama'));
-  const cJk = cariKolom(header, (h) => h === 'jk' || h === 'l/p' || h === 'jenis kelamin');
-  const cKelas = cariKolom(header, (h) => h === 'kelas' || h.startsWith('rombel'));
-
-  // Daftar hadir per kelas tidak punya kolom Kelas; kelasnya tertulis di judul, mis. "DAFTAR HADIR KELAS XI HUM".
-  const kelasJudul = cKelas < 0 ? kelasDariJudul(rows.slice(0, hIdx)) : '';
-  if (cKelas < 0 && !kelasJudul) {
-    return kosong('Kelas tidak ditemukan. Tambahkan kolom Kelas, atau pastikan judul berkas memuat tulisan seperti "KELAS XI HUM".');
   }
 
   const data = new Map<string, ImporRow>();
   let dilewati = 0;
   let duplikat = 0;
+  let peta: PetaKolom | null = null;
+  let pertama: PetaKolom | null = null;
+  let kelasAktif = '';
+  const kelasJudulTerbaca = new Set<string>();
 
-  for (let i = hIdx + 1; i < rows.length; i++) {
+  for (let i = 0; i < rows.length; i++) {
     const r = rows[i] ?? [];
     if (r.every((c) => rapikan(c) === '')) continue; // baris kosong bukan kesalahan
 
-    const nis = rapikan(r[cNis]);
-    const nama = rapikan(r[cNama]);
-    if (!nis && !nama) continue; // baris sisa judul/nomor jam, bukan siswa
-    const kelas = cKelas >= 0 ? rapikan(r[cKelas]).toUpperCase() : kelasJudul;
+    if (adalahHeader(r)) {
+      peta = petaKolom(r);
+      pertama = pertama ?? peta;
+      continue;
+    }
+    if (!peta) {
+      // judul laporan di atas tabel pertama; bisa memuat nama kelas
+      const k = kelasDariJudul([r]);
+      if (k) {
+        kelasAktif = k;
+        kelasJudulTerbaca.add(k);
+      }
+      continue;
+    }
+
+    const nis = rapikan(r[peta.nis]);
+    const nama = rapikan(r[peta.nama]);
+
+    if (!nis) {
+      const k = kelasDariJudul([r]);
+      if (k) {
+        kelasAktif = k;
+        kelasJudulTerbaca.add(k);
+        continue;
+      }
+      if (!nama || /^[lp]\s*=/i.test(nama)) continue; // sisa judul, nomor jam, atau rekap "L = 16  P = 20"
+    }
+
+    const kelas = peta.kelas >= 0 ? rapikan(r[peta.kelas]).toUpperCase() : kelasAktif;
     if (!nis || !nama || !kelas) {
       dilewati++;
       continue;
     }
 
-    const nisn = cNisn >= 0 ? rapikan(r[cNisn]) : '';
+    const nisn = peta.nisn >= 0 ? rapikan(r[peta.nisn]) : '';
     if (data.has(nis)) duplikat++;
     data.set(nis, {
       nis,
       nisn: nisn || null,
       nama,
-      jk: cJk >= 0 ? normalJk(rapikan(r[cJk])) : null,
+      jk: peta.jk >= 0 ? normalJk(rapikan(r[peta.jk])) : null,
       kelas,
     });
   }
 
+  const p = pertama!;
   const kolomTerbaca = [
-    ['NIS', cNis],
-    ['NISN', cNisn],
-    ['Nama', cNama],
-    ['JK', cJk],
-    ['Kelas', cKelas],
+    ['NIS', p.nis],
+    ['NISN', p.nisn],
+    ['Nama', p.nama],
+    ['JK', p.jk],
+    ['Kelas', p.kelas],
   ]
     .filter(([, c]) => (c as number) >= 0)
-    .map(([n, c]) => `${n} (kolom "${rapikan(header[c as number])}")`);
-  if (cKelas < 0) kolomTerbaca.push(`Kelas (dari judul berkas: "${kelasJudul}")`);
+    .map(([n, c]) => `${n} (kolom "${rapikan(p.header[c as number])}")`);
+  if (p.kelas < 0) {
+    kolomTerbaca.push(
+      kelasJudulTerbaca.size > 1
+        ? `Kelas (dari ${kelasJudulTerbaca.size} judul kelas di berkas)`
+        : `Kelas (dari judul berkas: "${Array.from(kelasJudulTerbaca)[0] ?? ''}")`,
+    );
+  }
 
-  if (data.size === 0) return { ...kosong('Tidak ada baris siswa yang valid di berkas ini.'), dilewati };
+  if (data.size === 0) {
+    return {
+      ...kosong(
+        p.kelas < 0 && kelasJudulTerbaca.size === 0
+          ? 'Kelas tidak ditemukan. Tambahkan kolom Kelas, atau pastikan judul berkas memuat tulisan seperti "KELAS XI HUM".'
+          : 'Tidak ada baris siswa yang valid di berkas ini.',
+      ),
+      dilewati,
+    };
+  }
   if (data.size > MAX_BARIS_IMPOR) {
     return { ...kosong(`Terlalu banyak baris (maksimal ${MAX_BARIS_IMPOR}).`), dilewati };
   }
