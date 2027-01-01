@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, Clock3, PhoneCall, Users } from "lucide-react";
+import { CalendarRange, Clock3, GraduationCap, PhoneCall, Users } from "lucide-react";
 
 const tabs = [
   { title: "Input", pendek: "Input", href: "/admin/bk", icon: Clock3 },
   { title: "Rekap Bulanan", pendek: "Rekap", href: "/admin/bk/rekap", icon: CalendarRange },
   { title: "Panggilan Orang Tua", pendek: "Panggilan", href: "/admin/bk/panggilan", icon: PhoneCall },
   { title: "Data Siswa", pendek: "Siswa", href: "/admin/bk/siswa", icon: Users },
+  { title: "Penjurusan", pendek: "Jurusan", href: "/admin/bk/jurusan", icon: GraduationCap },
 ];
 
 // Segmented control ala iOS: pil abu-abu, tab aktif putih dengan bayangan halus
@@ -18,7 +19,7 @@ export default function BkTabs() {
   return (
     <nav
       aria-label="Menu BK"
-      className="grid grid-cols-4 gap-1 rounded-2xl bg-slate-200/60 p-1 sm:inline-flex print:hidden"
+      className="grid grid-cols-5 gap-1 rounded-2xl bg-slate-200/60 p-1 sm:inline-flex print:hidden"
     >
       {tabs.map((tab) => {
         const Icon = tab.icon;
