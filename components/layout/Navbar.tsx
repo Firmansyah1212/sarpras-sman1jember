@@ -14,6 +14,8 @@ import {
   Boxes,
   ClipboardCheck,
   Trophy,
+  GraduationCap,
+  ListChecks,
   Clock3,
   Menu,
   X,
@@ -27,6 +29,7 @@ const menus: Menu[] = [
   { title: "Ajukan Peminjaman", label: "Peminjaman", href: "/pinjam", icon: FilePlus2 },
   { title: "Daftar Peminjaman", label: "Daftar", href: "/daftar", icon: CalendarDays },
   { title: "Ajukan Kurasi", label: "Kurasi", href: "/kurasi", icon: Trophy },
+  { title: "Cek Jurusan", label: "Jurusan", href: "/jurusan", icon: GraduationCap },
 ];
 
 // Hanya untuk admin yang sudah login (pengunjung memakai tombol Login di pojok kanan atas)
@@ -36,6 +39,7 @@ const panelAdminMenu: Menu = { title: "Panel Admin", href: "/admin", icon: Shiel
 const adminMenus: Menu[] = [
   { title: "Inventaris", href: "/admin/inventaris", icon: Boxes },
   { title: "Data Kurasi", href: "/admin/kurasi", icon: ClipboardCheck },
+  { title: "Penjurusan", href: "/admin/penjurusan", icon: ListChecks },
   { title: "Pengaturan Sekolah", label: "Pengaturan", href: "/admin/pengaturan", icon: Settings },
 ];
 

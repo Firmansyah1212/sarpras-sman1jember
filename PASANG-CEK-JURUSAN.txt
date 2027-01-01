@@ -1,0 +1,14 @@
+CEK JURUSAN KELAS XI
+====================
+1. Salin isi zip ini ke folder utama proyek (sejajar app, components, lib, database). Timpa file lama.
+2. Supabase -> SQL Editor: jalankan isi database/penjurusan.sql (sekali saja).
+3. Deploy ulang.
+4. Login admin -> menu "Penjurusan" -> unggah Excel/CSV/JSON.
+   Kolom: NIS, Nama, Tanggal Lahir, Jurusan (Humaniora/IPA/IPS/Kesehatan/Teknik), Kelas, Kelas Tujuan.
+5. Siswa membuka menu "Jurusan" (alamat /jurusan), mengisi NIS dan tanggal lahir.
+
+Keamanan:
+- Tanggal lahir tidak disimpan; hanya sidik HMAC dari NIS + tanggal lahir.
+- Salah lebih dari 5x untuk satu NIS (per jam) atau 10x dari satu jaringan (per 15 menit) -> dikunci sementara.
+- Hasil hanya menampilkan nama, jurusan, dan kelas tujuan.
+- Opsional: tambahkan env PENJURUSAN_SECRET di Vercel (teks acak panjang). Kalau diubah, data harus diimpor ulang.

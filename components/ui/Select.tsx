@@ -204,7 +204,7 @@ export default function Select({
     }
   };
 
-  const kosong = terpilih?.nilai === "" && (terpilih.mati || /^pilih\b/i.test(terpilih.label));
+  const kosong = terpilih?.nilai === "" && !/^semua\b/i.test(terpilih.label);
   let urut = -1;
 
   return (

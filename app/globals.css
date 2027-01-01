@@ -73,3 +73,14 @@ input:focus, select:focus, textarea:focus, .sel-trigger:focus-visible, .sel-trig
 .kal-geser { animation: kal-geser .22s cubic-bezier(.2,.8,.2,1); }
 .kal-geser-balik { animation: kal-geser-balik .22s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { .kal-geser, .kal-geser-balik { animation: none; } }
+
+/* Popup hasil penjurusan */
+@keyframes pop-masuk { 0% { opacity: 0; transform: translateY(24px) scale(.9); } 60% { opacity: 1; transform: translateY(-4px) scale(1.02); } 100% { opacity: 1; transform: none; } }
+@keyframes pop-latar { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop-ikon { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 70% { transform: scale(1.12) rotate(3deg); } 100% { opacity: 1; transform: none; } }
+@keyframes pop-judul { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.pop-masuk { animation: pop-masuk .45s cubic-bezier(.2,.8,.2,1); }
+.pop-latar { animation: pop-latar .25s ease-out; }
+.pop-ikon { animation: pop-ikon .6s .15s cubic-bezier(.2,.8,.2,1) both; }
+.pop-judul { animation: pop-judul .45s .3s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { .pop-masuk, .pop-latar, .pop-ikon, .pop-judul { animation: none; } }
