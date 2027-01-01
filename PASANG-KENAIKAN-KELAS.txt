@@ -1,0 +1,5 @@
+KENAIKAN KELAS + BERSIHKAN ALUMNI
+1. Ekstrak zip, salin isinya ke FOLDER UTAMA proyek (sejajar app, lib, components, database). Jangan ke dalam lib atau app.
+2. Buka Supabase > SQL Editor, jalankan isi database/bk-kenaikan-kelas.sql SEKALI.
+3. Deploy. Fitur ada di panel BK > tab Data Siswa (di bawah kotak impor).
+Sebelum menjalankan kenaikan kelas: buat cadangan database (Supabase > Database > Backups).
